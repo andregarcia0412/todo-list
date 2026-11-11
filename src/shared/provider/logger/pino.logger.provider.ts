@@ -1,13 +1,15 @@
-import pino, { Logger } from "pino";
+import pino, { Level, Logger } from "pino";
 import { LogContext, LoggerProviderPort } from "./logger.provider.port";
 
-export const createPinoInstance = (): Logger => {
+type PinoOptions = {
+  level: Level;
+  pretty: boolean;
+};
+
+export const createPinoInstance = ({ level, pretty }: PinoOptions): Logger => {
   return pino({
-    level: process.env.LOG_LEVEL || "debug",
-    transport:
-      process.env.NODE_ENV !== "production"
-        ? { target: "pino-pretty" }
-        : undefined,
+    level,
+    transport: pretty ? { target: "pino-pretty" } : undefined,
   });
 };
 
