@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int        @id @default(autoincrement())
+  name         String     @db.VarChar(100)
+  email        String     @unique @db.VarChar(255)
+  passwordHash String     @map("password_hash") @db.VarChar(255)
+  storageKey   String?    @unique @map("storage_key") @db.VarChar(255)
+  userStatus   UserStatus @relation(fields: [userStatusId], references: [id])
+  userStatusId Int        @default(1) @map("user_status_id")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  taskLists    TaskList[]
+
+  @@index([userStatusId])
+}
+
+model UserStatus {
+  id     Int    @id @default(autoincrement())
+  status String @unique @db.VarChar(45)
+  users  User[]
+}
+
+model TaskList {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(100)
+  description String?
+  storageKey  String?  @unique @map("storage_key") @db.VarChar(255)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      Int      @map("user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  tasks       Task[]
+
+  @@index([userId])
+}
+
+model Task {
+  id           Int        @id @default(autoincrement())
+  title        String     @db.VarChar(255)
+  description  String?
+  storageKey   String?    @unique @map("storage_key") @db.VarChar(255)
+  deadline     DateTime?
+  taskList     TaskList   @relation(fields: [taskListId], references: [id], onDelete: Cascade)
+  taskListId   Int        @map("task_list_id")
+  taskStatus   TaskStatus @relation(fields: [taskStatusId], references: [id])
+  createdAt    DateTime   @default(now()) @map("created_at")
+  taskStatusId Int        @default(1) @map("task_status_id")
+
+  @@index([taskListId])
+  @@index([taskStatusId])
+}
+
+model TaskStatus {
+  id     Int    @id @default(autoincrement())
+  status String @unique @db.VarChar(45)
+  tasks  Task[]
+}
