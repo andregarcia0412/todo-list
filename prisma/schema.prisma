@@ -20,7 +20,7 @@ model User {
   storageKey   String?    @unique @map("storage_key") @db.VarChar(255)
   userStatus   UserStatus @relation(fields: [userStatusId], references: [id])
   userStatusId Int        @default(1) @map("user_status_id")
-  createdAt    DateTime   @default(now()) @map("created_at")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   taskLists    TaskList[]
 
   @@index([userStatusId])
@@ -39,7 +39,7 @@ model TaskList {
   storageKey  String?  @unique @map("storage_key") @db.VarChar(255)
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId      Int      @map("user_id")
-  createdAt   DateTime @default(now()) @map("created_at")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   tasks       Task[]
 
   @@index([userId])
@@ -50,11 +50,11 @@ model Task {
   title        String     @db.VarChar(255)
   description  String?
   storageKey   String?    @unique @map("storage_key") @db.VarChar(255)
-  deadline     DateTime?
+  deadline     DateTime?  @db.Timestamptz(3)
   taskList     TaskList   @relation(fields: [taskListId], references: [id], onDelete: Cascade)
   taskListId   Int        @map("task_list_id")
   taskStatus   TaskStatus @relation(fields: [taskStatusId], references: [id])
-  createdAt    DateTime   @default(now()) @map("created_at")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
   taskStatusId Int        @default(1) @map("task_status_id")
 
   @@index([taskListId])
