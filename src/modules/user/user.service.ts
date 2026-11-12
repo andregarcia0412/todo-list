@@ -4,7 +4,10 @@ import { HashProviderPort } from "../../shared/provider/hash/hash.provider.port"
 import { CreateUserDto } from "./dto/create-user.dto";
 import { ReturnUserDto } from "./dto/return-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
-import { UserRepositoryPort } from "./interface/user.repository.port";
+import {
+  UserRepositoryPort,
+  UserWithStatus,
+} from "./interface/user.repository.port";
 import { UserServicePort } from "./interface/user.service.port";
 
 export class UserService implements UserServicePort {
@@ -35,11 +38,8 @@ export class UserService implements UserServicePort {
     return ReturnUserDto.fromEntity(user);
   }
 
-  async findByEmail(email: string): Promise<ReturnUserDto> {
-    const user = await this.userRepository.findByEmail(email);
-
-    if (!user) throw new NotFoundError("User not found");
-    return ReturnUserDto.fromEntity(user);
+  async findByEmail(email: string): Promise<UserWithStatus | null> {
+    return await this.userRepository.findByEmail(email);
   }
 
   async updateById(
