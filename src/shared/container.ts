@@ -1,3 +1,6 @@
+import { AuthController } from "../modules/auth/auth.controller";
+import { AuthService } from "../modules/auth/auth.service";
+import { JwtProvider } from "../modules/auth/provider/jwt.provider";
 import { UserRepository } from "../modules/user/repository/user.repository";
 import { UserController } from "../modules/user/user.controller";
 import { UserService } from "../modules/user/user.service";
@@ -26,10 +29,18 @@ redis.on("connect", () => logger.info("Redis connected"));
 redis.on("error", (err) => logger.error(`Redis error: ${err.message}`));
 
 const cacheProvider = new RedisProvider(redis);
+const jwtProvider = new JwtProvider();
+const authService = new AuthService(
+  userService,
+  jwtProvider,
+  cacheProvider,
+  hashProvider,
+);
 
 export const container = {
   logger,
   httpLogger: makePinoHttpMiddleware(pinoInstance),
   errorHandler: new GlobalErrorHandler(logger),
   userController: new UserController(userService),
+  authController: new AuthController(authService),
 };
