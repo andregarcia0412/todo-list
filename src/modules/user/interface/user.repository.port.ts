@@ -1,13 +1,15 @@
-import { User } from "../../../../generated/prisma/browser";
 import {
   UserCreateInput,
+  UserGetPayload,
   UserUpdateInput,
 } from "../../../../generated/prisma/models";
 
+export type UserWithStatus = UserGetPayload<{ include: { userStatus: true } }>;
+
 export interface UserRepositoryPort {
-  save(data: UserCreateInput): Promise<User>;
-  findById(id: number): Promise<User | null>;
-  findByEmail(email: string): Promise<User | null>;
-  update(id: number, data: UserUpdateInput): Promise<User>;
+  save(data: UserCreateInput): Promise<UserWithStatus>;
+  findById(id: number): Promise<UserWithStatus | null>;
+  findByEmail(email: string): Promise<UserWithStatus | null>;
+  update(id: number, data: UserUpdateInput): Promise<UserWithStatus>;
   delete(id: number): Promise<void>;
 }
