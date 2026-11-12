@@ -1,12 +1,20 @@
 import express from "express";
+import { env } from "node:process";
+import swaggerUi from "swagger-ui-express";
 import { router } from "./router";
 import { container } from "./shared/container";
+import { openApiDocument } from "./shared/docs/openapi";
 
 const app = express();
 
 app.use(container.httpLogger);
 app.use(express.json());
+
+if (env.NODE_ENV !== "production") {
+  app.get("/docs.json", (_req, res) => res.json(openApiDocument));
+  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+}
+
 app.use("/api/v1", router);
 app.use(container.errorHandler.handle);
-
 export { app };

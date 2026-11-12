@@ -16,7 +16,7 @@ export class GlobalErrorHandler {
     if (res.headersSent) return next(err);
 
     if (err instanceof ApiError) {
-      return this.send(res, err.message, err.statusCode, err.codeError);
+      return this.send(res, err.message, err.statusCode, err.statusMessage);
     }
 
     if (err instanceof Prisma.PrismaClientKnownRequestError) {
@@ -28,7 +28,7 @@ export class GlobalErrorHandler {
 
       res.status(400).json({
         message: formErrors[0] ?? "Validation failed",
-        codeError: "BAD_REQUEST",
+        statusMessage: "BAD_REQUEST",
         errors: fieldErrors,
       });
       return;
@@ -85,8 +85,8 @@ export class GlobalErrorHandler {
     res: Response,
     message: string,
     statusCode: number,
-    codeError: string,
+    statusMessage: string,
   ): void {
-    res.status(statusCode).json({ message, codeError });
+    res.status(statusCode).json({ message, statusMessage });
   }
 }

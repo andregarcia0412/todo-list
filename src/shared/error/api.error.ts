@@ -1,10 +1,10 @@
 export class ApiError extends Error {
   readonly statusCode: number;
-  readonly codeError: string;
+  readonly statusMessage: string;
 
-  constructor(message: string, statusCode: number, codeError: string) {
+  constructor(message: string, statusCode: number, statusMessage: string) {
     super(message);
     this.statusCode = statusCode;
-    this.codeError = codeError;
+    this.statusMessage = statusMessage;
   }
 }
