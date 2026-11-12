@@ -12,7 +12,13 @@ app.use(express.json());
 
 if (env.NODE_ENV !== "production") {
   app.get("/docs.json", (_req, res) => res.json(openApiDocument));
-  app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
+  app.use(
+    "/docs",
+    swaggerUi.serve,
+    swaggerUi.setup(openApiDocument, {
+      swaggerOptions: { persistAuthorization: true },
+    }),
+  );
 }
 
 app.use("/api/v1", router);

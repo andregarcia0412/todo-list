@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ZodOpenApiPathsObject, ZodOpenApiResponseObject } from "zod-openapi";
+import { bearerAuth } from "../../../shared/docs/security";
 import { errorResponseSchema } from "../../../shared/error/docs/error.docs";
 import { createUserSchema } from "../dto/create-user.dto";
 import { userResponseSchema } from "../dto/return-user.dto";
@@ -43,6 +44,7 @@ export const userPaths: ZodOpenApiPathsObject = {
     get: {
       tags: ["Users"],
       summary: "Find a user by id",
+      security: bearerAuth,
       requestParams: { path: idParams },
       responses: {
         200: {
@@ -56,6 +58,7 @@ export const userPaths: ZodOpenApiPathsObject = {
     patch: {
       tags: ["Users"],
       summary: "Update a user",
+      security: bearerAuth,
       requestParams: { path: idParams },
       requestBody: { content: jsonContent(updateUserSchema) },
       responses: {
@@ -71,6 +74,7 @@ export const userPaths: ZodOpenApiPathsObject = {
     delete: {
       tags: ["Users"],
       summary: "Delete a user",
+      security: bearerAuth,
       requestParams: { path: idParams },
       responses: {
         204: { description: "User deleted" },
