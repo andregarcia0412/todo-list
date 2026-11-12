@@ -8,6 +8,8 @@ const envSchema = z.object({
     .enum(["trace", "debug", "info", "warn", "error", "fatal"])
     .default("debug"),
   DATABASE_URL: z.string().min(1),
+
+  BCRYPT_SALT: z.coerce.number().int().positive().default(10),
 });
 
 export type Env = z.infer<typeof envSchema>;
