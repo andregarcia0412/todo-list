@@ -17,7 +17,17 @@ const envSchema = z
     DB_PASSWORD: z.string().min(1).optional(),
     DB_NAME: z.string().min(1).optional(),
 
+    JWT_ACCESS_SECRET: z.string().min(32),
+    JWT_ACCESS_EXPIRES_IN: z.string(),
+    JWT_REFRESH_EXPIRES_IN: z.string(),
+    JWT_REFRESH_SECRET: z.string().min(32),
+
     BCRYPT_SALT: z.coerce.number().int().positive().default(10),
+
+    REDIS_HOST: z.string().min(1).default("localhost"),
+    REDIS_PORT: z.coerce.number().int().positive().default(6379),
+    REDIS_PASSWORD: z.string().min(1).optional(),
+    REDIS_DB: z.coerce.number().int().min(0).default(0),
   })
   .transform((vars, ctx) => {
     const databaseUrl = resolveDatabaseUrl(vars);
