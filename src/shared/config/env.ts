@@ -1,16 +1,39 @@
 import "dotenv/config";
 import { z } from "zod";
+import { resolveDatabaseUrl } from "./database-url";
 
-const envSchema = z.object({
-  PORT: z.coerce.number().int().positive().default(3000),
-  NODE_ENV: z.enum(["development", "production"]).default("development"),
-  LOG_LEVEL: z
-    .enum(["trace", "debug", "info", "warn", "error", "fatal"])
-    .default("debug"),
-  DATABASE_URL: z.string().min(1),
+const envSchema = z
+  .object({
+    PORT: z.coerce.number().int().positive().default(3000),
+    NODE_ENV: z.enum(["development", "production"]).default("development"),
+    LOG_LEVEL: z
+      .enum(["trace", "debug", "info", "warn", "error", "fatal"])
+      .default("debug"),
 
-  BCRYPT_SALT: z.coerce.number().int().positive().default(10),
-});
+    DATABASE_URL: z.string().min(1).optional(),
+    DB_HOST: z.string().min(1).default("localhost"),
+    DB_PORT: z.coerce.number().int().positive().default(5432),
+    DB_USER: z.string().min(1).optional(),
+    DB_PASSWORD: z.string().min(1).optional(),
+    DB_NAME: z.string().min(1).optional(),
+
+    BCRYPT_SALT: z.coerce.number().int().positive().default(10),
+  })
+  .transform((vars, ctx) => {
+    const databaseUrl = resolveDatabaseUrl(vars);
+
+    if (!databaseUrl) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["DATABASE_URL"],
+        message:
+          "Set DATABASE_URL or DB_USER + DB_NAME (with DB_PASSWORD, DB_HOST, DB_PORT)",
+      });
+      return z.NEVER;
+    }
+
+    return { ...vars, DATABASE_URL: databaseUrl };
+  });
 
 export type Env = z.infer<typeof envSchema>;
 
