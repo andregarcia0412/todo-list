@@ -1,5 +1,6 @@
 import { AuthController } from "../modules/auth/auth.controller";
 import { AuthService } from "../modules/auth/auth.service";
+import { AuthMiddleware } from "../modules/auth/middleware/auth.middleware";
 import { JwtProvider } from "../modules/auth/provider/jwt.provider";
 import { UserRepository } from "../modules/user/repository/user.repository";
 import { UserController } from "../modules/user/user.controller";
@@ -43,4 +44,5 @@ export const container = {
   errorHandler: new GlobalErrorHandler(logger),
   userController: new UserController(userService),
   authController: new AuthController(authService),
+  authMiddleware: new AuthMiddleware(jwtProvider),
 };

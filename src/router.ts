@@ -5,5 +5,8 @@ import { container } from "./shared/container";
 
 export const router = Router();
 
-router.use("/user", makeUserRouter(container.userController));
+router.use(
+  "/user",
+  makeUserRouter(container.userController, container.authMiddleware),
+);
 router.use("/auth", makeAuthRouter(container.authController));
