@@ -1,6 +1,6 @@
 import { env } from "./shared/config/env";
 import { app } from "./app";
-import { container } from "./shared/provider/logger/container";
+import { container } from "./shared/container";
 
 const { logger } = container;
 
