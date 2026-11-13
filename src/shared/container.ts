@@ -2,6 +2,9 @@ import { AuthController } from "../modules/auth/auth.controller";
 import { AuthService } from "../modules/auth/auth.service";
 import { AuthMiddleware } from "../modules/auth/middleware/auth.middleware";
 import { JwtProvider } from "../modules/auth/provider/jwt.provider";
+import { TaskListRepository } from "../modules/task-list/repository/task-list.repository";
+import { TaskListController } from "../modules/task-list/task-list.controller";
+import { TaskListService } from "../modules/task-list/task-list.service";
 import { UserRepository } from "../modules/user/repository/user.repository";
 import { UserController } from "../modules/user/user.controller";
 import { UserService } from "../modules/user/user.service";
@@ -38,6 +41,9 @@ const authService = new AuthService(
   hashProvider,
 );
 
+const taskListRepository = new TaskListRepository();
+const taskListService = new TaskListService(taskListRepository);
+
 export const container = {
   logger,
   httpLogger: makePinoHttpMiddleware(pinoInstance),
@@ -45,4 +51,5 @@ export const container = {
   userController: new UserController(userService),
   authController: new AuthController(authService),
   authMiddleware: new AuthMiddleware(jwtProvider),
+  taskListController: new TaskListController(taskListService),
 };

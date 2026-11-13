@@ -7,10 +7,11 @@ export const makeUserRouter = (
   auth: AuthMiddleware,
 ): Router => {
   const router = Router();
+  router.use(auth.handle);
 
-  router.get("/me", auth.handle, controller.findMe);
-  router.patch("/me", auth.handle, controller.updateMe);
-  router.delete("/me", auth.handle, controller.deleteMe);
+  router.get("/me", controller.findMe);
+  router.patch("/me", controller.updateMe);
+  router.delete("/me", controller.deleteMe);
 
   return router;
 };
