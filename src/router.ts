@@ -13,5 +13,9 @@ router.use(
 router.use("/auth", makeAuthRouter(container.authController));
 router.use(
   "/task-list",
-  makeTaskListRouter(container.taskListController, container.authMiddleware),
+  makeTaskListRouter(
+    container.taskListController,
+    container.taskController,
+    container.authMiddleware,
+  ),
 );
