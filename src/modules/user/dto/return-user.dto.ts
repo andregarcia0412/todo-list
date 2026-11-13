@@ -2,11 +2,11 @@ import { z } from "zod";
 import { UserWithStatus } from "../interface/user.repository.port";
 
 export class ReturnUserDto {
-  id!: number;
-  name!: string;
-  email!: string;
-  status!: string;
-  createdAt!: Date;
+  id: number;
+  name: string;
+  email: string;
+  status: string;
+  createdAt: Date;
 
   constructor(
     id: number,

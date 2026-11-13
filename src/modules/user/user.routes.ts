@@ -8,10 +8,9 @@ export const makeUserRouter = (
 ): Router => {
   const router = Router();
 
-  router.post("/", controller.create);
-  router.get("/:id", auth.handle, controller.findById);
-  router.patch("/:id", auth.handle, controller.updateById);
-  router.delete("/:id", auth.handle, controller.deleteById);
+  router.get("/me", auth.handle, controller.findMe);
+  router.patch("/me", auth.handle, controller.updateMe);
+  router.delete("/me", auth.handle, controller.deleteMe);
 
   return router;
 };
