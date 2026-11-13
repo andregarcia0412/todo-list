@@ -33,8 +33,6 @@ export class AuthService implements AuthServicePort {
   async login(authRequestDto: AuthRequestDto): Promise<AuthResponseDto> {
     const user = await this.userService.findByEmail(authRequestDto.email);
 
-    // Always run bcrypt (against a dummy hash when the user doesn't exist) so
-    // response time doesn't reveal whether the email is registered.
     const passwordMatches = await this.hashProvider.compare(
       authRequestDto.password,
       user?.passwordHash ?? (await this.getDummyHash()),
