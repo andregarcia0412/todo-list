@@ -48,7 +48,7 @@ const taskListRepository = new TaskListRepository();
 const taskListService = new TaskListService(taskListRepository);
 
 const taskRepository = new TaskRepository();
-const taskService = new TaskService(taskRepository);
+const taskService = new TaskService(taskRepository, taskListService);
 
 export const container = {
   logger,

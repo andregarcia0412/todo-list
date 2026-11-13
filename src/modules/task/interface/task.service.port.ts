@@ -6,17 +6,20 @@ import { UpdateTaskDto } from "../dto/update-task.dto";
 
 export interface TaskServicePort {
   create(
+    userId: number,
     taskListId: number,
     createTaskDto: CreateTaskDto,
   ): Promise<ReturnTaskDto>;
   findByTaskListId(
+    userId: number,
     taskListId: number,
     query: PaginationQueryDto,
   ): Promise<Paginated<ReturnTaskDto>>;
   update(
+    userId: number,
     taskListId: number,
     id: number,
     updateTaskDto: UpdateTaskDto,
   ): Promise<ReturnTaskDto>;
-  delete(taskListId: number, id: number): Promise<void>;
+  delete(userId: number, taskListId: number, id: number): Promise<void>;
 }

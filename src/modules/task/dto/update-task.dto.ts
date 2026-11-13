@@ -1,10 +1,19 @@
 import { z } from "zod";
+import { taskDeadlineSchema } from "./create-task.dto";
 
-export const updateTaskSchema = z.object({
-  title: z.string().trim().min(1).max(255).optional(),
-  description: z.string().max(512).optional(),
-  deadline: z.date().optional(),
-  status: z.enum(["TODO", "DOING", "DONE"]).optional(),
-});
+export const taskStatusSchema = z
+  .enum(["TODO", "DOING", "DONE"])
+  .meta({ id: "TaskStatus", example: "DOING" });
+
+export const updateTaskSchema = z
+  .object({
+    title: z.string().trim().min(1).max(255).optional(),
+    description: z.string().max(512).optional(),
+    deadline: taskDeadlineSchema.optional(),
+    status: taskStatusSchema.optional(),
+  })
+  .refine((data) => Object.values(data).some((value) => value !== undefined), {
+    message: "At least one field must be provided",
+  });
 
 export type UpdateTaskDto = z.infer<typeof updateTaskSchema>;

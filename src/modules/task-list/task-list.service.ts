@@ -44,9 +44,7 @@ export class TaskListService implements TaskListServicePort {
     id: number,
     updateTaskListDto: UpdateTaskListDto,
   ): Promise<ReturnTaskListDto> {
-    const taskList = await this.taskListRepository.findById(id);
-    if (userId !== taskList?.userId)
-      throw new NotFoundError("Task list not found");
+    await this.assertOwnership(userId, id);
 
     return ReturnTaskListDto.fromEntity(
       await this.taskListRepository.update(id, updateTaskListDto),
@@ -54,10 +52,13 @@ export class TaskListService implements TaskListServicePort {
   }
 
   async delete(userId: number, id: number): Promise<void> {
+    await this.assertOwnership(userId, id);
+    await this.taskListRepository.delete(id);
+  }
+
+  async assertOwnership(userId: number, id: number): Promise<void> {
     const taskList = await this.taskListRepository.findById(id);
     if (userId !== taskList?.userId)
       throw new NotFoundError("Task list not found");
-
-    await this.taskListRepository.delete(id);
   }
 }

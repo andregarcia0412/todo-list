@@ -1,4 +1,6 @@
+import { z } from "zod";
 import { TaskWithStatus } from "../interface/task.repository.port";
+import { taskStatusSchema } from "./update-task.dto";
 
 export class ReturnTaskDto {
   id: number;
@@ -35,3 +37,17 @@ export class ReturnTaskDto {
     );
   }
 }
+
+export const taskResponseSchema = z
+  .object({
+    id: z.number().meta({ example: 1 }),
+    title: z.string().meta({ example: "Buy milk" }),
+    description: z.string().nullable().meta({ example: "Two bottles, skimmed" }),
+    deadline: z.iso
+      .datetime()
+      .nullable()
+      .meta({ example: "2026-12-01T18:00:00.000Z" }),
+    status: taskStatusSchema,
+    createdAt: z.iso.datetime().meta({ example: "2026-01-01T12:00:00.000Z" }),
+  })
+  .meta({ id: "Task" });

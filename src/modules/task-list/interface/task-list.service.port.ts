@@ -19,4 +19,5 @@ export interface TaskListServicePort {
     updateTaskListDto: UpdateTaskListDto,
   ): Promise<ReturnTaskListDto>;
   delete(userId: number, id: number): Promise<void>;
+  assertOwnership(userId: number, id: number): Promise<void>;
 }
