@@ -1,4 +1,5 @@
 import { Request, Response } from "express";
+import { paginationQuerySchema } from "../../shared/dto/pagination-query.dto";
 import { parseId } from "../../shared/utils/parse-id";
 import { getAuthUserId } from "../auth/utils/get-auth-user-id";
 import { createTaskListSchema } from "./dto/create-task-list.dto";
@@ -15,9 +16,11 @@ export class TaskListController {
   };
 
   readonly findByUserId = async (req: Request, res: Response) => {
+    const userId = getAuthUserId(req);
+    const query = paginationQuerySchema.parse(req.query);
     res
       .status(200)
-      .json(await this.taskListService.findByUserId(getAuthUserId(req)));
+      .json(await this.taskListService.findByUserId(userId, query));
   };
 
   readonly update = async (req: Request<{ id: string }>, res: Response) => {

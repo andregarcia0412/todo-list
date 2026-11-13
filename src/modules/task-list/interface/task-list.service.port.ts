@@ -1,3 +1,5 @@
+import { Paginated } from "../../../shared/dto/paginated.dto";
+import { PaginationQueryDto } from "../../../shared/dto/pagination-query.dto";
 import { CreateTaskListDto } from "../dto/create-task-list.dto";
 import { ReturnTaskListDto } from "../dto/return-task-list.dto";
 import { UpdateTaskListDto } from "../dto/update-task-list.dto";
@@ -7,7 +9,10 @@ export interface TaskListServicePort {
     userId: number,
     createTaskListDto: CreateTaskListDto,
   ): Promise<ReturnTaskListDto>;
-  findByUserId(userId: number): Promise<ReturnTaskListDto[]>;
+  findByUserId(
+    userId: number,
+    query: PaginationQueryDto,
+  ): Promise<Paginated<ReturnTaskListDto>>;
   update(
     userId: number,
     id: number,

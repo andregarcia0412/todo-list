@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { ZodOpenApiPathsObject, ZodOpenApiResponseObject } from "zod-openapi";
 import { bearerAuth } from "../../../shared/docs/security";
+import { paginatedResponseSchema } from "../../../shared/dto/paginated.dto";
+import { paginationQuerySchema } from "../../../shared/dto/pagination-query.dto";
 import { errorResponseSchema } from "../../../shared/error/docs/error.docs";
 import { createTaskListSchema } from "../dto/create-task-list.dto";
 import { taskListResponseSchema } from "../dto/return-task-list.dto";
@@ -49,13 +51,21 @@ export const taskListPaths: ZodOpenApiPathsObject = {
     },
     get: {
       tags: ["Task Lists"],
-      summary: "List the authenticated user's task lists",
+      summary: "List the authenticated user's task lists (paginated)",
+      description:
+        "Sorted from newest to oldest. Use `page` and `limit` to navigate; `meta` carries the totals.",
       security: bearerAuth,
+      requestParams: { query: paginationQuerySchema },
       responses: {
         200: {
-          description: "Task lists owned by the authenticated user",
-          content: jsonContent(z.array(taskListResponseSchema)),
+          description: "A page of task lists owned by the authenticated user",
+          content: jsonContent(
+            paginatedResponseSchema(taskListResponseSchema).meta({
+              id: "PaginatedTaskLists",
+            }),
+          ),
         },
+        400: errorResponse("Invalid pagination parameters"),
         401: unauthorized,
       },
     },

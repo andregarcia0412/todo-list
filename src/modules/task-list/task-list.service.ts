@@ -1,3 +1,5 @@
+import { Paginated } from "../../shared/dto/paginated.dto";
+import { PaginationQueryDto } from "../../shared/dto/pagination-query.dto";
 import { NotFoundError } from "../../shared/error/not-found.error";
 import { CreateTaskListDto } from "./dto/create-task-list.dto";
 import { ReturnTaskListDto } from "./dto/return-task-list.dto";
@@ -21,10 +23,20 @@ export class TaskListService implements TaskListServicePort {
     return ReturnTaskListDto.fromEntity(taskList);
   }
 
-  async findByUserId(userId: number): Promise<ReturnTaskListDto[]> {
-    return (await this.taskListRepository.findByUserId(userId)).map(
-      (taskList) => ReturnTaskListDto.fromEntity(taskList),
+  async findByUserId(
+    userId: number,
+    { page, limit }: PaginationQueryDto,
+  ): Promise<Paginated<ReturnTaskListDto>> {
+    const [taskLists, total] = await this.taskListRepository.findByUserId(
+      userId,
+      (page - 1) * limit,
+      limit,
     );
+
+    return {
+      data: taskLists.map((taskList) => ReturnTaskListDto.fromEntity(taskList)),
+      meta: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    };
   }
 
   async update(

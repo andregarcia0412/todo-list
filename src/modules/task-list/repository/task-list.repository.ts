@@ -15,8 +15,21 @@ export class TaskListRepository implements TaskListRepositoryPort {
     return await prisma.taskList.findUnique({ where: { id } });
   }
 
-  async findByUserId(userId: number): Promise<TaskList[]> {
-    return await prisma.taskList.findMany({ where: { userId } });
+  async findByUserId(
+    userId: number,
+    skip: number,
+    take: number,
+  ): Promise<[TaskList[], number]> {
+    const where = { userId };
+    return await prisma.$transaction([
+      prisma.taskList.findMany({
+        where,
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        skip,
+        take,
+      }),
+      prisma.taskList.count({ where }),
+    ]);
   }
 
   async update(id: number, data: TaskListUpdateInput): Promise<TaskList> {
