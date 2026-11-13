@@ -1,0 +1,99 @@
+import { z } from "zod";
+import { ZodOpenApiPathsObject, ZodOpenApiResponseObject } from "zod-openapi";
+import { bearerAuth } from "../../../shared/docs/security";
+import { errorResponseSchema } from "../../../shared/error/docs/error.docs";
+import { createTaskListSchema } from "../dto/create-task-list.dto";
+import { taskListResponseSchema } from "../dto/return-task-list.dto";
+import { updateTaskListSchema } from "../dto/update-task-list.dto";
+
+const jsonContent = (schema: z.ZodType) => ({
+  "application/json": { schema },
+});
+
+const errorResponse = (description: string): ZodOpenApiResponseObject => ({
+  description,
+  content: jsonContent(errorResponseSchema),
+});
+
+const idParams = z.object({
+  id: z
+    .number()
+    .int()
+    .positive()
+    .max(2_147_483_647)
+    .meta({ description: "Task list id", example: 1 }),
+});
+
+const unauthorized = errorResponse("Missing, invalid or expired access token");
+const notFound = errorResponse(
+  "Task list not found or does not belong to the authenticated user",
+);
+
+export const taskListPaths: ZodOpenApiPathsObject = {
+  "/task-list/me": {
+    post: {
+      tags: ["Task Lists"],
+      summary: "Create a task list for the authenticated user",
+      description:
+        "The owner is taken from the access token; the request body cannot set it.",
+      security: bearerAuth,
+      requestBody: { content: jsonContent(createTaskListSchema) },
+      responses: {
+        201: {
+          description: "Task list created",
+          content: jsonContent(taskListResponseSchema),
+        },
+        400: errorResponse("Validation failed or invalid JSON body"),
+        401: unauthorized,
+      },
+    },
+    get: {
+      tags: ["Task Lists"],
+      summary: "List the authenticated user's task lists",
+      security: bearerAuth,
+      responses: {
+        200: {
+          description: "Task lists owned by the authenticated user",
+          content: jsonContent(z.array(taskListResponseSchema)),
+        },
+        401: unauthorized,
+      },
+    },
+  },
+  "/task-list/{id}/me": {
+    patch: {
+      tags: ["Task Lists"],
+      summary: "Update one of the authenticated user's task lists",
+      description:
+        "At least one field must be sent. A list owned by another user returns 404, so the response does not reveal that it exists.",
+      security: bearerAuth,
+      requestParams: { path: idParams },
+      requestBody: { content: jsonContent(updateTaskListSchema) },
+      responses: {
+        200: {
+          description: "Task list updated",
+          content: jsonContent(taskListResponseSchema),
+        },
+        400: errorResponse(
+          "Invalid id, validation failed, or no field provided",
+        ),
+        401: unauthorized,
+        404: notFound,
+      },
+    },
+    delete: {
+      tags: ["Task Lists"],
+      summary: "Delete one of the authenticated user's task lists",
+      description:
+        "Also deletes every task in the list. A list owned by another user returns 404.",
+      security: bearerAuth,
+      requestParams: { path: idParams },
+      responses: {
+        204: { description: "Task list deleted" },
+        400: errorResponse("Invalid id"),
+        401: unauthorized,
+        404: notFound,
+      },
+    },
+  },
+};

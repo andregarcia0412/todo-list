@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { TaskList } from "../../../../generated/prisma/browser";
 
 export class ReturnTaskListDto {
@@ -27,3 +28,15 @@ export class ReturnTaskListDto {
     );
   }
 }
+
+export const taskListResponseSchema = z
+  .object({
+    id: z.number().meta({ example: 1 }),
+    title: z.string().meta({ example: "Groceries" }),
+    description: z
+      .string()
+      .nullable()
+      .meta({ example: "Things to buy this week" }),
+    createdAt: z.iso.datetime().meta({ example: "2026-01-01T12:00:00.000Z" }),
+  })
+  .meta({ id: "TaskList" });
