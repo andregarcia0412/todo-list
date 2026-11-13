@@ -28,6 +28,11 @@ const envSchema = z
     REDIS_PORT: z.coerce.number().int().positive().default(6379),
     REDIS_PASSWORD: z.string().min(1).optional(),
     REDIS_DB: z.coerce.number().int().min(0).default(0),
+
+    AWS_REGION: z.string().min(1),
+    AWS_ACCESS_KEY_ID: z.string().min(1),
+    AWS_SECRET_ACCESS_KEY: z.string().min(1),
+    S3_BUCKET: z.string().min(1),
   })
   .transform((vars, ctx) => {
     const databaseUrl = resolveDatabaseUrl(vars);
