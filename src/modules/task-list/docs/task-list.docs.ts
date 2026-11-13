@@ -75,7 +75,7 @@ export const taskListPaths: ZodOpenApiPathsObject = {
       tags: ["Task Lists"],
       summary: "Update one of the authenticated user's task lists",
       description:
-        "At least one field must be sent. A list owned by another user returns 404, so the response does not reveal that it exists.",
+        "At least one field must be sent; send `null` for `description` to clear it. A list owned by another user returns 404, so the response does not reveal that it exists.",
       security: bearerAuth,
       requestParams: { path: idParams },
       requestBody: { content: jsonContent(updateTaskListSchema) },

@@ -8,8 +8,8 @@ export const taskStatusSchema = z
 export const updateTaskSchema = z
   .object({
     title: z.string().trim().min(1).max(255).optional(),
-    description: z.string().max(512).optional(),
-    deadline: taskDeadlineSchema.optional(),
+    description: z.string().max(512).nullable().optional(),
+    deadline: taskDeadlineSchema.nullable().optional(),
     status: taskStatusSchema.optional(),
   })
   .refine((data) => Object.values(data).some((value) => value !== undefined), {

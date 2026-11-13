@@ -84,7 +84,7 @@ export const taskPaths: ZodOpenApiPathsObject = {
       tags: ["Tasks"],
       summary: "Update a task",
       description:
-        "At least one field must be sent. `status` moves the task between `TODO`, `DOING` and `DONE`.",
+        "At least one field must be sent. `status` moves the task between `TODO`, `DOING` and `DONE`. Send `null` for `description` or `deadline` to clear it.",
       security: bearerAuth,
       requestParams: { path: taskParams },
       requestBody: { content: jsonContent(updateTaskSchema) },

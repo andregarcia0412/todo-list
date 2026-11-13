@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { makeAuthRouter } from "./modules/auth/auth.routes";
 import { makeTaskListRouter } from "./modules/task-list/task-list.routes";
+import { makeTaskRouter } from "./modules/task/task.routes";
 import { makeUserRouter } from "./modules/user/user.routes";
 import { container } from "./shared/container";
 
@@ -12,10 +13,10 @@ router.use(
 );
 router.use("/auth", makeAuthRouter(container.authController));
 router.use(
+  "/task-list/:taskListId/tasks",
+  makeTaskRouter(container.taskController, container.authMiddleware),
+);
+router.use(
   "/task-list",
-  makeTaskListRouter(
-    container.taskListController,
-    container.taskController,
-    container.authMiddleware,
-  ),
+  makeTaskListRouter(container.taskListController, container.authMiddleware),
 );
