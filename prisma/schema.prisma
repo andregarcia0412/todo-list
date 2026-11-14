@@ -51,6 +51,7 @@ model Task {
   description  String?
   storageKey   String?    @unique @map("storage_key") @db.VarChar(255)
   deadline     DateTime?  @db.Timestamptz(3)
+  position     Int?
   taskList     TaskList   @relation(fields: [taskListId], references: [id], onDelete: Cascade)
   taskListId   Int        @map("task_list_id")
   taskStatus   TaskStatus @relation(fields: [taskStatusId], references: [id])
