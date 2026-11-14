@@ -41,7 +41,7 @@ export const taskPaths: ZodOpenApiPathsObject = {
       tags: ["Tasks"],
       summary: "Create a task in one of the authenticated user's task lists",
       description:
-        "New tasks start with status `TODO`. A list owned by another user returns 404, so the response does not reveal that it exists.",
+        "New tasks start with status `TODO`. `position` is optional; tasks without one are listed after the positioned ones. A list owned by another user returns 404, so the response does not reveal that it exists.",
       security: bearerAuth,
       requestParams: { path: taskListParams },
       requestBody: { content: jsonContent(createTaskSchema) },
@@ -61,7 +61,7 @@ export const taskPaths: ZodOpenApiPathsObject = {
       tags: ["Tasks"],
       summary: "List the tasks of one of the authenticated user's task lists (paginated)",
       description:
-        "Sorted from newest to oldest. Use `page` and `limit` to navigate; `meta` carries the totals.",
+        "Sorted by `position` ascending; tasks without a position come last. Ties are sorted from newest to oldest. Use `page` and `limit` to navigate; `meta` carries the totals.",
       security: bearerAuth,
       requestParams: { path: taskListParams, query: paginationQuerySchema },
       responses: {
@@ -84,7 +84,7 @@ export const taskPaths: ZodOpenApiPathsObject = {
       tags: ["Tasks"],
       summary: "Update a task",
       description:
-        "At least one field must be sent. `status` moves the task between `TODO`, `DOING` and `DONE`. Send `null` for `description` or `deadline` to clear it.",
+        "At least one field must be sent. `status` moves the task between `TODO`, `DOING` and `DONE`. `position` changes where the task appears in the list. Send `null` for `description`, `deadline` or `position` to clear it.",
       security: bearerAuth,
       requestParams: { path: taskParams },
       requestBody: { content: jsonContent(updateTaskSchema) },

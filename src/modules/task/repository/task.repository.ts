@@ -29,7 +29,11 @@ export class TaskRepository implements TaskRepositoryPort {
     return await prisma.$transaction([
       prisma.task.findMany({
         where,
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        orderBy: [
+          { position: { sort: "asc", nulls: "last" } },
+          { createdAt: "desc" },
+          { id: "desc" },
+        ],
         skip,
         take,
         include,

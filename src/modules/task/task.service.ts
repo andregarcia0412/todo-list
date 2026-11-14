@@ -25,6 +25,7 @@ export class TaskService implements TaskServicePort {
       title: createTaskDto.title,
       description: createTaskDto.description,
       deadline: createTaskDto.deadline,
+      position: createTaskDto.position,
       taskListId,
     });
 

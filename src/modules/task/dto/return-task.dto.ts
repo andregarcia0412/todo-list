@@ -7,6 +7,7 @@ export class ReturnTaskDto {
   title: string;
   description: string | null;
   deadline: Date | null;
+  position: number | null;
   status: string;
   createdAt: Date;
 
@@ -15,6 +16,7 @@ export class ReturnTaskDto {
     title: string,
     description: string | null,
     deadline: Date | null,
+    position: number | null,
     status: string,
     createdAt: Date,
   ) {
@@ -22,6 +24,7 @@ export class ReturnTaskDto {
     this.title = title;
     this.description = description;
     this.deadline = deadline;
+    this.position = position;
     this.status = status;
     this.createdAt = createdAt;
   }
@@ -32,6 +35,7 @@ export class ReturnTaskDto {
       task.title,
       task.description,
       task.deadline,
+      task.position,
       task.taskStatus.status,
       task.createdAt,
     );
@@ -42,11 +46,15 @@ export const taskResponseSchema = z
   .object({
     id: z.number().meta({ example: 1 }),
     title: z.string().meta({ example: "Buy milk" }),
-    description: z.string().nullable().meta({ example: "Two bottles, skimmed" }),
+    description: z
+      .string()
+      .nullable()
+      .meta({ example: "Two bottles, skimmed" }),
     deadline: z.iso
       .datetime()
       .nullable()
       .meta({ example: "2026-12-01T18:00:00.000Z" }),
+    position: z.number().int().nullable().meta({ example: 1 }),
     status: taskStatusSchema,
     createdAt: z.iso.datetime().meta({ example: "2026-01-01T12:00:00.000Z" }),
   })
