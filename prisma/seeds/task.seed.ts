@@ -5,4 +5,9 @@ export async function seedTasks(prisma: PrismaClient) {
     data: [{ status: "TODO" }, { status: "DOING" }, { status: "DONE" }],
     skipDuplicates: true,
   });
+
+  await prisma.taskPriority.createMany({
+    data: [{ priority: "LOW" }, { priority: "MEDIUM" }, { priority: "HIGH" }],
+    skipDuplicates: true,
+  });
 }
