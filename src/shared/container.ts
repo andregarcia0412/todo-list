@@ -22,6 +22,7 @@ import {
   createPinoInstance,
   PinoLoggerProvider,
 } from "./provider/logger/pino.logger.provider";
+import { S3Provider } from "./provider/storage/s3.provider";
 
 const pinoInstance = createPinoInstance({
   level: env.LOG_LEVEL,
@@ -49,6 +50,8 @@ const taskListService = new TaskListService(taskListRepository);
 
 const taskRepository = new TaskRepository();
 const taskService = new TaskService(taskRepository, taskListService);
+
+const storageProvider = new S3Provider(logger);
 
 export const container = {
   logger,
