@@ -46,24 +46,33 @@ model TaskList {
 }
 
 model Task {
-  id           Int        @id @default(autoincrement())
-  title        String     @db.VarChar(255)
-  description  String?
-  storageKey   String?    @unique @map("storage_key") @db.VarChar(255)
-  deadline     DateTime?  @db.Timestamptz(3)
-  position     Int?
-  taskList     TaskList   @relation(fields: [taskListId], references: [id], onDelete: Cascade)
-  taskListId   Int        @map("task_list_id")
-  taskStatus   TaskStatus @relation(fields: [taskStatusId], references: [id])
-  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  taskStatusId Int        @default(1) @map("task_status_id")
+  id             Int          @id @default(autoincrement())
+  title          String       @db.VarChar(255)
+  description    String?
+  storageKey     String?      @unique @map("storage_key") @db.VarChar(255)
+  deadline       DateTime?    @db.Timestamptz(3)
+  position       Int?
+  taskList       TaskList     @relation(fields: [taskListId], references: [id], onDelete: Cascade)
+  taskListId     Int          @map("task_list_id")
+  taskStatus     TaskStatus   @relation(fields: [taskStatusId], references: [id])
+  taskPriority   TaskPriority @relation(fields: [taskPriorityId], references: [id])
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  taskStatusId   Int          @default(1) @map("task_status_id")
+  taskPriorityId Int          @default(2) @map("task_priority_id")
 
   @@index([taskListId])
   @@index([taskStatusId])
+  @@index([taskPriorityId])
 }
 
 model TaskStatus {
   id     Int    @id @default(autoincrement())
   status String @unique @db.VarChar(45)
   tasks  Task[]
+}
+
+model TaskPriority {
+  id       Int    @id @default(autoincrement())
+  priority String @unique @db.VarChar(45)
+  tasks    Task[]
 }
