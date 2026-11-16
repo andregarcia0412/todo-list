@@ -30,9 +30,7 @@ export class TaskController {
     const query = paginationQuerySchema.parse(req.query);
     res
       .status(200)
-      .json(
-        await this.taskService.findByTaskListId(userId, taskListId, query),
-      );
+      .json(await this.taskService.findByTaskListId(userId, taskListId, query));
   };
 
   readonly update = async (

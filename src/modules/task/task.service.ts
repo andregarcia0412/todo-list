@@ -55,7 +55,7 @@ export class TaskService implements TaskServicePort {
     userId: number,
     taskListId: number,
     id: number,
-    { status, ...fields }: UpdateTaskDto,
+    { status, priority, ...fields }: UpdateTaskDto,
   ): Promise<ReturnTaskDto> {
     await this.assertTaskInOwnedList(userId, taskListId, id);
 
@@ -63,6 +63,7 @@ export class TaskService implements TaskServicePort {
       await this.taskRepository.update(id, {
         ...fields,
         ...(status && { taskStatus: { connect: { status } } }),
+        ...(priority && { taskPriority: { connect: { priority } } }),
       }),
     );
   }

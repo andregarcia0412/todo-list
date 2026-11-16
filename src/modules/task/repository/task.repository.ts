@@ -6,17 +6,22 @@ import {
 import { prisma } from "../../../shared/database/prisma";
 import {
   TaskRepositoryPort,
-  TaskWithStatus,
+  TaskWithStatusAndPriority,
 } from "../interface/task.repository.port";
 
-const include = { taskStatus: true } as const satisfies TaskInclude;
+const include = {
+  taskStatus: true,
+  taskPriority: true,
+} as const satisfies TaskInclude;
 
 export class TaskRepository implements TaskRepositoryPort {
-  async save(data: TaskUncheckedCreateInput): Promise<TaskWithStatus> {
+  async save(
+    data: TaskUncheckedCreateInput,
+  ): Promise<TaskWithStatusAndPriority> {
     return await prisma.task.create({ data, include });
   }
 
-  async findById(id: number): Promise<TaskWithStatus | null> {
+  async findById(id: number): Promise<TaskWithStatusAndPriority | null> {
     return await prisma.task.findUnique({ where: { id }, include });
   }
 
@@ -24,7 +29,7 @@ export class TaskRepository implements TaskRepositoryPort {
     taskListId: number,
     skip: number,
     take: number,
-  ): Promise<[TaskWithStatus[], number]> {
+  ): Promise<[TaskWithStatusAndPriority[], number]> {
     const where = { taskListId };
     return await prisma.$transaction([
       prisma.task.findMany({
@@ -42,7 +47,10 @@ export class TaskRepository implements TaskRepositoryPort {
     ]);
   }
 
-  async update(id: number, data: TaskUpdateInput): Promise<TaskWithStatus> {
+  async update(
+    id: number,
+    data: TaskUpdateInput,
+  ): Promise<TaskWithStatusAndPriority> {
     return await prisma.task.update({ where: { id }, data, include });
   }
 
