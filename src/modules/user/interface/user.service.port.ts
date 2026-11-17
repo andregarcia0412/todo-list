@@ -9,4 +9,5 @@ export interface UserServicePort {
   findByEmail(email: string): Promise<UserWithStatus | null>;
   updateById(id: number, updateUserDto: UpdateUserDto): Promise<ReturnUserDto>;
   deleteById(id: number): Promise<void>;
+  putAvatar(id: number, buffer: Buffer): Promise<ReturnUserDto>;
 }

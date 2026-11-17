@@ -31,8 +31,15 @@ const pinoInstance = createPinoInstance({
 
 const logger = new PinoLoggerProvider(pinoInstance) as LoggerProviderPort;
 const hashProvider = new BcryptProvider();
+const storageProvider = new S3Provider(logger);
+
 const userRepository = new UserRepository();
-const userService = new UserService(userRepository, hashProvider);
+const userService = new UserService(
+  userRepository,
+  hashProvider,
+  storageProvider,
+  logger.child({ module: "UserService" }),
+);
 redis.on("connect", () => logger.info("Redis connected"));
 redis.on("error", (err) => logger.error(`Redis error: ${err.message}`));
 
@@ -50,8 +57,6 @@ const taskListService = new TaskListService(taskListRepository);
 
 const taskRepository = new TaskRepository();
 const taskService = new TaskService(taskRepository, taskListService);
-
-const storageProvider = new S3Provider(logger);
 
 export const container = {
   logger,

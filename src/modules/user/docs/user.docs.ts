@@ -10,6 +10,14 @@ const jsonContent = (schema: z.ZodType) => ({
   "application/json": { schema },
 });
 
+const avatarUploadSchema = z
+  .object({
+    avatar: z.file().meta({
+      description: "JPEG, PNG or WEBP image, up to 2 MB",
+    }),
+  })
+  .meta({ id: "AvatarUpload" });
+
 const errorResponse = (description: string): ZodOpenApiResponseObject => ({
   description,
   content: jsonContent(errorResponseSchema),
@@ -54,6 +62,31 @@ export const userPaths: ZodOpenApiPathsObject = {
         204: { description: "User deleted" },
         401: errorResponse("Missing, invalid or expired access token"),
         404: errorResponse("User not found"),
+      },
+    },
+  },
+  "/user/me/avatar": {
+    put: {
+      tags: ["Users"],
+      summary: "Upload or replace the authenticated user's avatar",
+      description:
+        "Send the image as multipart/form-data in the `avatar` field. The file type is detected from its content, not from the filename or Content-Type. The previous avatar, if any, is removed.",
+      security: bearerAuth,
+      requestBody: {
+        required: true,
+        content: { "multipart/form-data": { schema: avatarUploadSchema } },
+      },
+      responses: {
+        200: {
+          description: "Avatar updated; `avatarUrl` is a temporary signed URL",
+          content: jsonContent(userResponseSchema),
+        },
+        400: errorResponse(
+          "Missing `avatar` field, unexpected field or unsupported file type",
+        ),
+        401: errorResponse("Missing, invalid or expired access token"),
+        404: errorResponse("User not found"),
+        413: errorResponse("File larger than 2 MB"),
       },
     },
   },
