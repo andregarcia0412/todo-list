@@ -3,6 +3,7 @@ import { z, ZodError } from "zod";
 import { Prisma } from "../../../../generated/prisma/client";
 import { LoggerProviderPort } from "../../provider/logger/logger.provider.port";
 import { ApiError } from "../api.error";
+import multer from "multer";
 
 export class GlobalErrorHandler {
   constructor(private readonly logger: LoggerProviderPort) {}
@@ -32,6 +33,12 @@ export class GlobalErrorHandler {
         errors: fieldErrors,
       });
       return;
+    }
+
+    if (err instanceof multer.MulterError) {
+      return err.code === "LIMIT_FILE_SIZE"
+        ? this.send(res, "File too large", 413, "PAYLOAD_TOO_LARGE")
+        : this.send(res, err.message, 400, "BAD_REQUEST");
     }
 
     if (this.isJsonParseError(err)) {
