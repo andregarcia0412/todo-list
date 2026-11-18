@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { AuthMiddleware } from "../auth/middleware/auth.middleware";
 import { uploadSingle } from "../../shared/middleware/upload.middleware";
+import { AuthMiddleware } from "../auth/middleware/auth.middleware";
 import { TaskListController } from "./task-list.controller";
 
 export const makeTaskListRouter = (
@@ -19,6 +19,7 @@ export const makeTaskListRouter = (
     uploadSingle("image", 2 * 1024 * 1024),
     controller.putImage,
   );
+  router.delete("/:id/me/image", controller.removeImage);
 
   return router;
 };

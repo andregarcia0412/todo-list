@@ -142,5 +142,22 @@ export const taskListPaths: ZodOpenApiPathsObject = {
         413: errorResponse("File larger than 2 MB"),
       },
     },
+    delete: {
+      tags: ["Task Lists"],
+      summary: "Remove the image of one of the authenticated user's task lists",
+      description:
+        "Clears the image and deletes the file from storage. Idempotent: if the list has no image, it is returned unchanged. A list owned by another user returns 404.",
+      security: bearerAuth,
+      requestParams: { path: idParams },
+      responses: {
+        200: {
+          description: "Image removed; `imageUrl` is no longer present",
+          content: jsonContent(taskListResponseSchema),
+        },
+        400: errorResponse("Invalid id"),
+        401: unauthorized,
+        404: notFound,
+      },
+    },
   },
 };

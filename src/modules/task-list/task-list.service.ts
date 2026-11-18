@@ -109,6 +109,22 @@ export class TaskListService implements TaskListServicePort {
     return this.toDto(updated);
   }
 
+  async removeImage(userId: number, id: number): Promise<ReturnTaskListDto> {
+    const taskList = await this.findOwned(userId, id);
+    if (!taskList.storageKey) return this.toDto(taskList);
+
+    const updated = await this.taskListRepository.update(id, {
+      storageKey: null,
+    });
+
+    await this.removeOrphanFile(taskList.storageKey, {
+      taskListId: id,
+      reason: "image removed",
+    });
+
+    return this.toDto(updated);
+  }
+
   async assertOwnership(userId: number, id: number): Promise<void> {
     await this.findOwned(userId, id);
   }

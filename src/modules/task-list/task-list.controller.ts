@@ -46,4 +46,13 @@ export class TaskListController {
       .status(200)
       .json(await this.taskListService.putImage(userId, id, req.file.buffer));
   };
+
+  readonly removeImage = async (
+    req: Request<{ id: string }>,
+    res: Response,
+  ) => {
+    const userId = getAuthUserId(req);
+    const id = parseId(req.params.id);
+    res.status(200).json(await this.taskListService.removeImage(userId, id));
+  };
 }
