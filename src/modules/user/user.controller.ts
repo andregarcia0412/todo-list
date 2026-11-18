@@ -30,4 +30,10 @@ export class UserController {
         await this.userService.putAvatar(getAuthUserId(req), req.file.buffer),
       );
   };
+
+  readonly removeAvatar = async (req: Request, res: Response) => {
+    res
+      .status(200)
+      .json(await this.userService.removeAvatar(getAuthUserId(req)));
+  };
 }

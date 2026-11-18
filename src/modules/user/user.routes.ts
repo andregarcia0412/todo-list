@@ -1,7 +1,7 @@
 import { Router } from "express";
+import { uploadSingle } from "../../shared/middleware/upload.middleware";
 import { AuthMiddleware } from "../auth/middleware/auth.middleware";
 import { UserController } from "./user.controller";
-import { uploadSingle } from "../../shared/middleware/upload.middleware";
 
 export const makeUserRouter = (
   controller: UserController,
@@ -18,6 +18,7 @@ export const makeUserRouter = (
     uploadSingle("avatar", 2 * 1024 * 1024),
     controller.putAvatar,
   );
+  router.delete("/me/avatar", controller.removeAvatar);
 
   return router;
 };

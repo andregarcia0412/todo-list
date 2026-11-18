@@ -2,7 +2,6 @@ import { z } from "zod";
 import { ZodOpenApiPathsObject, ZodOpenApiResponseObject } from "zod-openapi";
 import { bearerAuth } from "../../../shared/docs/security";
 import { errorResponseSchema } from "../../../shared/error/docs/error.docs";
-import { createUserSchema } from "../dto/create-user.dto";
 import { userResponseSchema } from "../dto/return-user.dto";
 import { updateUserSchema } from "../dto/update-user.dto";
 
@@ -87,6 +86,21 @@ export const userPaths: ZodOpenApiPathsObject = {
         401: errorResponse("Missing, invalid or expired access token"),
         404: errorResponse("User not found"),
         413: errorResponse("File larger than 2 MB"),
+      },
+    },
+    delete: {
+      tags: ["Users"],
+      summary: "Remove the authenticated user's avatar",
+      description:
+        "Clears the avatar and deletes the file from storage. Idempotent: if the user has no avatar, the user is returned unchanged.",
+      security: bearerAuth,
+      responses: {
+        200: {
+          description: "Avatar removed; `avatarUrl` is no longer present",
+          content: jsonContent(userResponseSchema),
+        },
+        401: errorResponse("Missing, invalid or expired access token"),
+        404: errorResponse("User not found"),
       },
     },
   },

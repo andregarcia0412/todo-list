@@ -122,6 +122,22 @@ export class UserService implements UserServicePort {
     return this.toDto(updated);
   }
 
+  async removeAvatar(id: number): Promise<ReturnUserDto> {
+    const user = await this.userRepository.findById(id);
+
+    if (!user) throw new NotFoundError("User not found");
+    if (!user.storageKey) return this.toDto(user);
+
+    const updated = await this.userRepository.update(id, { storageKey: null });
+
+    await this.removeOrphanFile(user.storageKey, {
+      userId: id,
+      reason: "avatar removed",
+    });
+
+    return this.toDto(updated);
+  }
+
   private async toDto(user: UserWithStatus): Promise<ReturnUserDto> {
     const avatarUrl = user.storageKey
       ? await this.storageProvider.getSignedUrl(user.storageKey)

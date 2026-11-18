@@ -10,4 +10,5 @@ export interface UserServicePort {
   updateById(id: number, updateUserDto: UpdateUserDto): Promise<ReturnUserDto>;
   deleteById(id: number): Promise<void>;
   putAvatar(id: number, buffer: Buffer): Promise<ReturnUserDto>;
+  removeAvatar(id: number): Promise<ReturnUserDto>;
 }
