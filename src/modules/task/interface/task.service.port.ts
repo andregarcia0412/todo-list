@@ -22,4 +22,10 @@ export interface TaskServicePort {
     updateTaskDto: UpdateTaskDto,
   ): Promise<ReturnTaskDto>;
   delete(userId: number, taskListId: number, id: number): Promise<void>;
+  putImage(
+    userId: number,
+    taskListId: number,
+    id: number,
+    buffer: Buffer,
+  ): Promise<ReturnTaskDto>;
 }

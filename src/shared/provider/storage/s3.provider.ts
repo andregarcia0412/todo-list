@@ -1,6 +1,8 @@
 import {
   DeleteObjectCommand,
+  DeleteObjectsCommand,
   GetObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   S3Client,
   S3ServiceException,
@@ -9,6 +11,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { env } from "../../config/env";
 import { LoggerProviderPort } from "../logger/logger.provider.port";
 import {
+  StorageError,
   StorageObjectNotFoundError,
   StorageOperationError,
 } from "./error/storage.errors";
@@ -91,11 +94,59 @@ export class S3Provider implements StorageProviderPort {
     }
   }
 
+  async removeByPrefix(prefix: string): Promise<void> {
+    if (!prefix.endsWith("/") || prefix === "/")
+      throw new Error(
+        `Storage prefix must be non-empty and end with "/": '${prefix}'`,
+      );
+
+    try {
+      let continuationToken: string | undefined;
+      do {
+        const page = await this.s3Client.send(
+          new ListObjectsV2Command({
+            Bucket: this.bucketName,
+            Prefix: prefix,
+            ContinuationToken: continuationToken,
+          }),
+        );
+
+        const objects = (page.Contents ?? []).flatMap((o) =>
+          o.Key ? [{ Key: o.Key }] : [],
+        );
+
+        if (objects.length > 0) {
+          const result = await this.s3Client.send(
+            new DeleteObjectsCommand({
+              Bucket: this.bucketName,
+              Delete: { Objects: objects, Quiet: true },
+            }),
+          );
+
+          if (result.Errors?.length)
+            throw new StorageOperationError(
+              "delete-prefix",
+              `${prefix} (${result.Errors.length} of ${objects.length} objects failed)`,
+              { cause: result.Errors },
+            );
+        }
+
+        continuationToken = page.IsTruncated
+          ? page.NextContinuationToken
+          : undefined;
+      } while (continuationToken);
+    } catch (e) {
+      throw this.translateError(e, "delete-prefix", prefix);
+    }
+  }
+
   private translateError(
     error: unknown,
     operation: string,
     key: string,
   ): Error {
+    if (error instanceof StorageError) return error;
+
     if (error instanceof S3ServiceException && error.name === "NoSuchKey") {
       return new StorageObjectNotFoundError(key);
     }

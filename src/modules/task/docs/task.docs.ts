@@ -27,7 +27,15 @@ const taskParams = taskListParams.extend({
   id: idSchema.meta({ description: "Task id", example: 1 }),
 });
 
-const unauthorized = errorResponse("Missing, invalid or expired access token");
+const taskImageUploadSchema = z
+  .object({
+    image: z.file().meta({
+      description: "JPEG, PNG or WEBP image, up to 2 MB",
+    }),
+  })
+  .meta({ id: "TaskImageUpload" });
+
+const unauthorized =errorResponse("Missing, invalid or expired access token");
 const taskListNotFound = errorResponse(
   "Task list not found or does not belong to the authenticated user",
 );
@@ -111,6 +119,32 @@ export const taskPaths: ZodOpenApiPathsObject = {
         400: errorResponse("Invalid id"),
         401: unauthorized,
         404: taskNotFound,
+      },
+    },
+  },
+  "/task-list/{taskListId}/tasks/{id}/image": {
+    put: {
+      tags: ["Tasks"],
+      summary: "Upload or replace a task's image",
+      description:
+        "Send the image as multipart/form-data in the `image` field. The file type is detected from its content, not from the filename or Content-Type. The previous image, if any, is removed. The image is also removed when the task is deleted.",
+      security: bearerAuth,
+      requestParams: { path: taskParams },
+      requestBody: {
+        required: true,
+        content: { "multipart/form-data": { schema: taskImageUploadSchema } },
+      },
+      responses: {
+        200: {
+          description: "Image updated; `imageUrl` is a temporary signed URL",
+          content: jsonContent(taskResponseSchema),
+        },
+        400: errorResponse(
+          "Invalid id, missing `image` field, unexpected field or unsupported file type",
+        ),
+        401: unauthorized,
+        404: taskNotFound,
+        413: errorResponse("File larger than 2 MB"),
       },
     },
   },

@@ -1,10 +1,10 @@
-import { randomUUID } from "node:crypto";
 import { ConflictError } from "../../shared/error/conflict.error";
 import { NotFoundError } from "../../shared/error/not-found.error";
 import { HashProviderPort } from "../../shared/provider/hash/hash.provider.port";
 import { LoggerProviderPort } from "../../shared/provider/logger/logger.provider.port";
 import { StorageProviderPort } from "../../shared/provider/storage/storage.provider.port";
 import { assertImage } from "../../shared/utils/assert-image";
+import { storageKeys } from "../../shared/utils/storage-keys";
 import { CreateUserDto } from "./dto/create-user.dto";
 import { ReturnUserDto } from "./dto/return-user.dto";
 import { UpdateUserDto } from "./dto/update-user.dto";
@@ -76,11 +76,20 @@ export class UserService implements UserServicePort {
 
     await this.userRepository.delete(id);
 
-    if (user.storageKey)
-      await this.removeOrphanFile(user.storageKey, {
-        userId: id,
-        reason: "user deleted",
-      });
+    const prefix = storageKeys.userPrefix(id);
+    try {
+      await this.storageProvider.removeByPrefix(prefix);
+    } catch (err) {
+      this.logger.warn(
+        "Failed to remove user files from storage; objects orphaned",
+        {
+          userId: id,
+          reason: "user deleted",
+          prefix,
+          err,
+        },
+      );
+    }
   }
 
   async putAvatar(id: number, buffer: Buffer): Promise<ReturnUserDto> {
@@ -89,7 +98,7 @@ export class UserService implements UserServicePort {
     if (!user) throw new NotFoundError("User not found");
 
     const { ext, mime } = await assertImage(buffer);
-    const key = `users/${id}/avatar/${randomUUID()}.${ext}`;
+    const key = storageKeys.avatar(id, ext);
 
     await this.storageProvider.uploadFile(key, buffer, mime);
 

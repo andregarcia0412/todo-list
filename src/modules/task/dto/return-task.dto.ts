@@ -10,6 +10,7 @@ export class ReturnTaskDto {
   position: number | null;
   status: string;
   priority: string;
+  imageUrl: string | null;
   createdAt: Date;
 
   constructor(
@@ -20,6 +21,7 @@ export class ReturnTaskDto {
     position: number | null,
     status: string,
     priority: string,
+    imageUrl: string | null,
     createdAt: Date,
   ) {
     this.id = id;
@@ -29,10 +31,14 @@ export class ReturnTaskDto {
     this.position = position;
     this.status = status;
     this.priority = priority;
+    this.imageUrl = imageUrl;
     this.createdAt = createdAt;
   }
 
-  static fromEntity(task: TaskWithStatusAndPriority): ReturnTaskDto {
+  static fromEntity(
+    task: TaskWithStatusAndPriority,
+    imageUrl?: string,
+  ): ReturnTaskDto {
     return new ReturnTaskDto(
       task.id,
       task.title,
@@ -41,6 +47,7 @@ export class ReturnTaskDto {
       task.position,
       task.taskStatus.status,
       task.taskPriority.priority,
+      imageUrl ?? null,
       task.createdAt,
     );
   }
@@ -61,6 +68,12 @@ export const taskResponseSchema = z
     position: z.number().int().nullable().meta({ example: 1 }),
     status: taskStatusSchema,
     priority: taskPrioritySchema,
+    imageUrl: z.url().nullable().meta({
+      description:
+        "Temporary signed URL to the task image, or null when the task has none",
+      example:
+        "http://localhost:9000/todo-list/users/1/task-lists/1/task/1/image/4f5d9ff5-192c-434b-87b5-977646d68bc9.png?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=900&X-Amz-Signature=...",
+    }),
     createdAt: z.iso.datetime().meta({ example: "2026-01-01T12:00:00.000Z" }),
   })
   .meta({ id: "Task" });

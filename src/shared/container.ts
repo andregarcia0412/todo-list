@@ -53,10 +53,19 @@ const authService = new AuthService(
 );
 
 const taskListRepository = new TaskListRepository();
-const taskListService = new TaskListService(taskListRepository);
+const taskListService = new TaskListService(
+  taskListRepository,
+  storageProvider,
+  logger.child({ module: "TaskListService" }),
+);
 
 const taskRepository = new TaskRepository();
-const taskService = new TaskService(taskRepository, taskListService);
+const taskService = new TaskService(
+  taskRepository,
+  taskListService,
+  storageProvider,
+  logger.child({ module: "TaskService" }),
+);
 
 export const container = {
   logger,

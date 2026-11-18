@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { paginationQuerySchema } from "../../shared/dto/pagination-query.dto";
+import { BadRequestError } from "../../shared/error/bad-request.error";
 import { parseId } from "../../shared/utils/parse-id";
 import { getAuthUserId } from "../auth/utils/get-auth-user-id";
 import { createTaskSchema } from "./dto/create-task.dto";
@@ -55,5 +56,25 @@ export class TaskController {
     const taskId = parseId(req.params.id);
     await this.taskService.delete(userId, taskListId, taskId);
     res.status(204).send();
+  };
+
+  readonly putImage = async (
+    req: Request<{ taskListId: string; id: string }>,
+    res: Response,
+  ) => {
+    const userId = getAuthUserId(req);
+    const taskListId = parseId(req.params.taskListId);
+    const taskId = parseId(req.params.id);
+    if (!req.file) throw new BadRequestError("Field 'image' is required");
+    res
+      .status(200)
+      .json(
+        await this.taskService.putImage(
+          userId,
+          taskListId,
+          taskId,
+          req.file.buffer,
+        ),
+      );
   };
 }
