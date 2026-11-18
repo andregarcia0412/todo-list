@@ -77,4 +77,16 @@ export class TaskController {
         ),
       );
   };
+
+  readonly removeImage = async (
+    req: Request<{ taskListId: string; id: string }>,
+    res: Response,
+  ) => {
+    const userId = getAuthUserId(req);
+    const taskListId = parseId(req.params.taskListId);
+    const taskId = parseId(req.params.id);
+    res
+      .status(200)
+      .json(await this.taskService.removeImage(userId, taskListId, taskId));
+  };
 }

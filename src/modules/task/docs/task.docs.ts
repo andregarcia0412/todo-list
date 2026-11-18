@@ -35,7 +35,7 @@ const taskImageUploadSchema = z
   })
   .meta({ id: "TaskImageUpload" });
 
-const unauthorized =errorResponse("Missing, invalid or expired access token");
+const unauthorized = errorResponse("Missing, invalid or expired access token");
 const taskListNotFound = errorResponse(
   "Task list not found or does not belong to the authenticated user",
 );
@@ -145,6 +145,23 @@ export const taskPaths: ZodOpenApiPathsObject = {
         401: unauthorized,
         404: taskNotFound,
         413: errorResponse("File larger than 2 MB"),
+      },
+    },
+    delete: {
+      tags: ["Tasks"],
+      summary: "Remove a task's image",
+      description:
+        "Clears the image and deletes the file from storage. Idempotent: if the task has no image, it is returned unchanged.",
+      security: bearerAuth,
+      requestParams: { path: taskParams },
+      responses: {
+        200: {
+          description: "Image removed; `imageUrl` is no longer present",
+          content: jsonContent(taskResponseSchema),
+        },
+        400: errorResponse("Invalid id"),
+        401: unauthorized,
+        404: taskNotFound,
       },
     },
   },

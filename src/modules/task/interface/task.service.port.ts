@@ -28,4 +28,9 @@ export interface TaskServicePort {
     id: number,
     buffer: Buffer,
   ): Promise<ReturnTaskDto>;
+  removeImage(
+    userId: number,
+    taskListId: number,
+    id: number,
+  ): Promise<ReturnTaskDto>;
 }
