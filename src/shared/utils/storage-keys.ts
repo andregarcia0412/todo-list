@@ -10,6 +10,8 @@ export const storageKeys = {
   taskListPrefix,
   avatar: (userId: number, ext: string) =>
     `${userPrefix(userId)}avatar/${randomUUID()}.${ext}`,
+  taskListImage: (userId: number, taskListId: number, ext: string) =>
+    `${taskListPrefix(userId, taskListId)}image/${randomUUID()}.${ext}`,
   taskImage: (
     userId: number,
     taskListId: number,

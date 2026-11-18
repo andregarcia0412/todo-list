@@ -26,6 +26,14 @@ const idParams = z.object({
     .meta({ description: "Task list id", example: 1 }),
 });
 
+const taskListImageUploadSchema = z
+  .object({
+    image: z.file().meta({
+      description: "JPEG, PNG or WEBP image, up to 2 MB",
+    }),
+  })
+  .meta({ id: "TaskListImageUpload" });
+
 const unauthorized = errorResponse("Missing, invalid or expired access token");
 const notFound = errorResponse(
   "Task list not found or does not belong to the authenticated user",
@@ -95,7 +103,7 @@ export const taskListPaths: ZodOpenApiPathsObject = {
       tags: ["Task Lists"],
       summary: "Delete one of the authenticated user's task lists",
       description:
-        "Also deletes every task in the list. A list owned by another user returns 404.",
+        "Also deletes every task in the list, along with the list's image and its tasks' images. A list owned by another user returns 404.",
       security: bearerAuth,
       requestParams: { path: idParams },
       responses: {
@@ -103,6 +111,35 @@ export const taskListPaths: ZodOpenApiPathsObject = {
         400: errorResponse("Invalid id"),
         401: unauthorized,
         404: notFound,
+      },
+    },
+  },
+  "/task-list/{id}/me/image": {
+    put: {
+      tags: ["Task Lists"],
+      summary:
+        "Upload or replace the image of one of the authenticated user's task lists",
+      description:
+        "Send the image as multipart/form-data in the `image` field. The file type is detected from its content, not from the filename or Content-Type. The previous image, if any, is removed. A list owned by another user returns 404.",
+      security: bearerAuth,
+      requestParams: { path: idParams },
+      requestBody: {
+        required: true,
+        content: {
+          "multipart/form-data": { schema: taskListImageUploadSchema },
+        },
+      },
+      responses: {
+        200: {
+          description: "Image updated; `imageUrl` is a temporary signed URL",
+          content: jsonContent(taskListResponseSchema),
+        },
+        400: errorResponse(
+          "Invalid id, missing `image` field, unexpected field or unsupported file type",
+        ),
+        401: unauthorized,
+        404: notFound,
+        413: errorResponse("File larger than 2 MB"),
       },
     },
   },
