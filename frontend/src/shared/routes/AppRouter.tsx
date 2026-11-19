@@ -1,11 +1,11 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import { LoginPage } from "../../features/auth/pages/LoginPage";
+import { AuthPage } from "../../features/auth/pages/AuthPage";
 
 export const AppRouter = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route index element={<LoginPage />} />
+        <Route index element={<AuthPage />} />
       </Routes>
     </BrowserRouter>
   );
