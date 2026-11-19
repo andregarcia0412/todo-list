@@ -1,3 +1,12 @@
+import { Stack, Typography } from "@mui/material";
+
 export const AuthPage = () => {
-  return <h1 className="text-red-500">This is login</h1>;
+  return (
+    <Stack>
+      <Typography>Create your account</Typography>
+      <Typography>
+        Organize your work in lists, each with its own board
+      </Typography>
+    </Stack>
+  );
 };
