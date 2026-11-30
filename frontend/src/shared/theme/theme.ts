@@ -1,6 +1,6 @@
 import { alpha, createTheme } from "@mui/material/styles";
 
-const neutral = {
+export const neutral = {
   100: "#f3f5fe",
   200: "#e4e7f5",
   300: "#cfd3e5",
@@ -12,7 +12,7 @@ const neutral = {
   900: "#292b31",
 };
 
-const accent = {
+export const accent = {
   100: "#f5f4ff",
   200: "#e7e5fe",
   300: "#d2cefd",
@@ -24,7 +24,7 @@ const accent = {
   900: "#2b2741",
 };
 
-const colors = {
+export const colors = {
   bg: "#161826",
   surface: "#232532",
   sidebar: "#1b1d2b",
