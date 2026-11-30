@@ -5,8 +5,8 @@ import {
 } from "@mui/material";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AppRouter } from "./core/routes/AppRouter";
 import "./index.css";
-import { AppRouter } from "./shared/routes/AppRouter";
 import "./shared/theme/fonts.css";
 import { theme } from "./shared/theme/theme";
 
