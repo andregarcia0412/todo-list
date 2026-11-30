@@ -1,0 +1,121 @@
+import { Box, Button, Stack, Typography } from "@mui/material";
+import { useState, type SubmitEvent } from "react";
+import { Link } from "react-router-dom";
+import { z } from "zod";
+import { Input } from "../../../shared/components/Input";
+import { loginSchema, type LoginFormInput } from "../schema/auth.schema";
+
+type LoginField = keyof LoginFormInput;
+type FormErrors = Partial<Record<LoginField, string>>;
+
+export const LoginPage = () => {
+  const [form, setForm] = useState<LoginFormInput>({
+    email: "",
+    password: "",
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+
+  const updateField = (field: LoginField) => (value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
+
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const parsed = loginSchema.safeParse(form);
+
+    if (!parsed.success) {
+      const { fieldErrors } = z.flattenError(parsed.error);
+      setErrors({
+        email: fieldErrors.email?.[0],
+        password: fieldErrors.password?.[0],
+      });
+      return;
+    }
+
+    setErrors({});
+  };
+
+  return (
+    <Box sx={{ display: "flex", minHeight: "100vh" }}>
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          flex: 1,
+          justifyContent: "center",
+          gap: 2.75,
+          padding: 24,
+        }}
+      >
+        <Box>
+          <Typography sx={{ fontSize: 26 }}>Sign in</Typography>
+          <Typography color="secondary" sx={{ fontSize: 14 }}>
+            Welcome back. Enter your details to continue.
+          </Typography>
+        </Box>
+
+        <Box
+          id="login-form"
+          component="form"
+          noValidate
+          sx={{ display: "flex", flexDirection: "column", gap: 1.75 }}
+          onSubmit={handleSubmit}
+        >
+          <Input
+            type="email"
+            value={form.email}
+            onChange={updateField("email")}
+            error={errors.email}
+            label="Email"
+            placeholder="you@example.com"
+            maxLength={255}
+          />
+
+          <Input
+            type="password"
+            value={form.password}
+            onChange={updateField("password")}
+            error={errors.password}
+            label="Password"
+            placeholder="••••••••"
+            maxLength={72}
+          />
+        </Box>
+
+        <Button
+          type="submit"
+          form="login-form"
+          variant="outlined"
+          color="primary"
+          sx={{ textTransform: "none", borderRadius: 2, py: 1.25 }}
+        >
+          <Typography
+            color="primary"
+            sx={{ fontWeight: "medium", fontSize: 18 }}
+          >
+            Sign in
+          </Typography>
+        </Button>
+
+        <Typography color="secondary">
+          Don't have an account?{" "}
+          <Typography
+            component={Link}
+            color="primary"
+            to="/register"
+            sx={{
+              fontWeight: "medium",
+              "&:hover": { textDecoration: "underline" },
+            }}
+          >
+            Create one
+          </Typography>
+        </Typography>
+      </Box>
+
+      <Stack sx={{ flex: 1 }}></Stack>
+    </Box>
+  );
+};
