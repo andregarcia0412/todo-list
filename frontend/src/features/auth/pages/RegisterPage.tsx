@@ -1,8 +1,9 @@
-import { Box, Button, Stack, Typography } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
 import { Input } from "../../../shared/components/Input";
+import { Hero } from "../components/Hero";
 import { registerSchema, type RegisterFormInput } from "../schema/auth.schema";
 
 type RegisterField = keyof RegisterFormInput;
@@ -42,103 +43,121 @@ export const RegisterPage = () => {
   };
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh" }}>
+    <Box
+      sx={{
+        display: "flex",
+        height: "100vh",
+        justifyContent: "space-around",
+        gap: 16,
+        px: 4,
+      }}
+    >
       <Box
         sx={{
           display: "flex",
-          flexDirection: "column",
           flex: 1,
+          alignItems: "center",
           justifyContent: "center",
-          gap: 2.75,
-          padding: 24,
         }}
       >
-        <Box>
-          <Typography sx={{ fontSize: 26 }}>Create your account</Typography>
-          <Typography color="secondary" sx={{ fontSize: 14 }}>
-            Organize your work in lists, each with its own board
-          </Typography>
-        </Box>
-
         <Box
-          id="register-form"
-          component="form"
-          noValidate
-          sx={{ display: "flex", flexDirection: "column", gap: 1.75 }}
-          onSubmit={handleSubmit}
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 2.75,
+            width: "100%",
+            maxWidth: 400,
+          }}
         >
-          <Input
-            value={form.name}
-            onChange={updateField("name")}
-            error={errors.name}
-            label="Name"
-            placeholder="Your name"
-            maxLength={100}
-          />
+          <Box>
+            <Typography sx={{ fontSize: 26 }}>Create your account</Typography>
+            <Typography color="secondary" sx={{ fontSize: 14 }}>
+              Organize your work in lists, each with its own board
+            </Typography>
+          </Box>
 
-          <Input
-            type="email"
-            value={form.email}
-            onChange={updateField("email")}
-            error={errors.email}
-            label="Email"
-            placeholder="you@example.com"
-            maxLength={255}
-          />
+          <Box
+            id="register-form"
+            component="form"
+            noValidate
+            sx={{ display: "flex", flexDirection: "column", gap: 1.75 }}
+            onSubmit={handleSubmit}
+          >
+            <Input
+              value={form.name}
+              onChange={updateField("name")}
+              error={errors.name}
+              label="Name"
+              placeholder="Your name"
+              maxLength={100}
+            />
 
-          <Input
-            type="password"
-            value={form.password}
-            onChange={updateField("password")}
-            error={errors.password}
-            label="Password"
-            placeholder="••••••••"
-            maxLength={72}
-          />
+            <Input
+              type="email"
+              value={form.email}
+              onChange={updateField("email")}
+              error={errors.email}
+              label="Email"
+              placeholder="you@example.com"
+              maxLength={255}
+            />
 
-          <Input
-            type="password"
-            value={form.confirmPassword}
-            onChange={updateField("confirmPassword")}
-            error={errors.confirmPassword}
-            label="Password confirmation"
-            placeholder="••••••••"
-            maxLength={72}
-          />
+            <Input
+              type="password"
+              value={form.password}
+              onChange={updateField("password")}
+              error={errors.password}
+              label="Password"
+              placeholder="••••••••"
+              maxLength={72}
+            />
+
+            <Input
+              type="password"
+              value={form.confirmPassword}
+              onChange={updateField("confirmPassword")}
+              error={errors.confirmPassword}
+              label="Password confirmation"
+              placeholder="••••••••"
+              maxLength={72}
+            />
+          </Box>
+
+          <Button
+            type="submit"
+            form="register-form"
+            variant="outlined"
+            color="primary"
+            sx={{ textTransform: "none", borderRadius: 2, py: 1.25 }}
+          >
+            <Typography
+              color="primary"
+              sx={{ fontWeight: "medium", fontSize: 18 }}
+            >
+              Create account
+            </Typography>
+          </Button>
+
+          <Typography color="secondary">
+            Already have an account?{" "}
+            <Typography
+              component={Link}
+              color="primary"
+              to="/login"
+              sx={{
+                fontWeight: "medium",
+                "&:hover": { textDecoration: "underline" },
+              }}
+            >
+              Sign in
+            </Typography>
+          </Typography>
         </Box>
-
-        <Button
-          type="submit"
-          form="register-form"
-          variant="outlined"
-          color="primary"
-          sx={{ textTransform: "none", borderRadius: 2, py: 1.25 }}
-        >
-          <Typography
-            color="primary"
-            sx={{ fontWeight: "medium", fontSize: 18 }}
-          >
-            Create account
-          </Typography>
-        </Button>
-
-        <Typography color="secondary">
-          Already have an account?{" "}
-          <Typography
-            component={Link}
-            color="primary"
-            to="/login"
-            sx={{
-              fontWeight: "medium",
-              "&:hover": { textDecoration: "underline" },
-            }}
-          >
-            Sign in
-          </Typography>
-        </Typography>
       </Box>
 
-      <Stack sx={{ flex: 1 }}></Stack>
+      <Box sx={{ flex: 1, py: 2 }}>
+        <Hero />
+      </Box>
     </Box>
   );
 };
