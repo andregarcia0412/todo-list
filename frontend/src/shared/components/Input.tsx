@@ -64,7 +64,11 @@ export const Input = ({
                   edge="end"
                   onClick={() => setShowPassword((prev) => !prev)}
                 >
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                  {showPassword ? (
+                    <VisibilityOff color="secondary" />
+                  ) : (
+                    <Visibility color="secondary" />
+                  )}
                 </IconButton>
               </InputAdornment>
             ),

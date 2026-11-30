@@ -1,5 +1,6 @@
 import { Box, Button, Stack, Typography } from "@mui/material";
 import { useState, type SubmitEvent } from "react";
+import { Link } from "react-router-dom";
 import { z } from "zod";
 import { Input } from "../../../shared/components/Input";
 import { registerSchema, type RegisterFormInput } from "../schema/auth.schema";
@@ -120,6 +121,21 @@ export const RegisterPage = () => {
             Create account
           </Typography>
         </Button>
+
+        <Typography color="secondary">
+          Already have an account?{" "}
+          <Typography
+            component={Link}
+            color="primary"
+            to="/login"
+            sx={{
+              fontWeight: "medium",
+              "&:hover": { textDecoration: "underline" },
+            }}
+          >
+            Sign in
+          </Typography>
+        </Typography>
       </Box>
 
       <Stack sx={{ flex: 1 }}></Stack>
