@@ -1,0 +1,30 @@
+import { z } from "zod";
+
+export const registerSchema = z
+  .object({
+    name: z.string().trim().min(1, "Enter your name").max(100),
+    email: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(1, "Enter your email")
+      .max(255)
+      .pipe(z.email("Invalid email")),
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters long")
+      .max(72),
+    confirmPassword: z.string().min(1, "Confirm your password").max(32),
+  })
+  .superRefine((form, ctx) => {
+    if (form.password !== form.confirmPassword) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["confirmPassword"],
+        message: "Passwords don't match",
+      });
+    }
+  });
+
+export type RegisterFormInput = z.input<typeof registerSchema>;
+export type RegisterForm = z.output<typeof registerSchema>;
