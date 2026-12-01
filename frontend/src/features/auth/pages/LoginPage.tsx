@@ -2,6 +2,8 @@ import { Box, Button, Typography } from "@mui/material";
 import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
+import { getErrorMessage } from "../../../core/api/getErrorMessage";
+import { useAuth } from "../../../core/hooks/useAuth";
 import { Input } from "../../../shared/components/Input";
 import { Hero } from "../components/Hero";
 import { loginSchema, type LoginFormInput } from "../schema/auth.schema";
@@ -10,19 +12,25 @@ type LoginField = keyof LoginFormInput;
 type FormErrors = Partial<Record<LoginField, string>>;
 
 export const LoginPage = () => {
+  const { login } = useAuth();
+
   const [form, setForm] = useState<LoginFormInput>({
     email: "",
     password: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const updateField = (field: LoginField) => (value: string) => {
+    setApiError(null);
     setForm((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setApiError(null);
 
     const parsed = loginSchema.safeParse(form);
 
@@ -36,6 +44,19 @@ export const LoginPage = () => {
     }
 
     setErrors({});
+    try {
+      setIsLoading(true);
+      await login(parsed.data);
+    } catch (err) {
+      setApiError(
+        getErrorMessage(err, {
+          401: "Invalid email or password",
+          403: "You don't have permission to access this page or perform this action. If you think this is a mistake, please contact your administrator or support.",
+        }),
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -98,6 +119,12 @@ export const LoginPage = () => {
               placeholder="••••••••"
               maxLength={72}
             />
+
+            {apiError && (
+              <Typography color="error" sx={{ fontSize: 14 }}>
+                {apiError}
+              </Typography>
+            )}
           </Box>
 
           <Button
@@ -105,14 +132,16 @@ export const LoginPage = () => {
             form="login-form"
             variant="outlined"
             color="primary"
-            sx={{ textTransform: "none", borderRadius: 2, py: 1.25 }}
+            sx={{
+              textTransform: "none",
+              borderRadius: 2,
+              py: 1.25,
+              fontWeight: "medium",
+              fontSize: 18,
+            }}
+            loading={isLoading}
           >
-            <Typography
-              color="primary"
-              sx={{ fontWeight: "medium", fontSize: 18 }}
-            >
-              Sign in
-            </Typography>
+            Sign in
           </Button>
 
           <Typography color="secondary">

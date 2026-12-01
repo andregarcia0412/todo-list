@@ -2,6 +2,8 @@ import { Box, Button, Typography } from "@mui/material";
 import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
+import { getErrorMessage } from "../../../core/api/getErrorMessage";
+import { useAuth } from "../../../core/hooks/useAuth";
 import { Input } from "../../../shared/components/Input";
 import { Hero } from "../components/Hero";
 import { registerSchema, type RegisterFormInput } from "../schema/auth.schema";
@@ -10,6 +12,7 @@ type RegisterField = keyof RegisterFormInput;
 type FormErrors = Partial<Record<RegisterField, string>>;
 
 export const RegisterPage = () => {
+  const { register } = useAuth();
   const [form, setForm] = useState<RegisterFormInput>({
     name: "",
     email: "",
@@ -17,13 +20,16 @@ export const RegisterPage = () => {
     confirmPassword: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const updateField = (field: RegisterField) => (value: string) => {
+    setApiError(null);
     setForm((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const parsed = registerSchema.safeParse(form);
@@ -40,6 +46,18 @@ export const RegisterPage = () => {
     }
 
     setErrors({});
+    try {
+      setIsLoading(true);
+      await register(parsed.data);
+    } catch (err) {
+      setApiError(
+        getErrorMessage(err, {
+          409: "Email already in use",
+        }),
+      );
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -121,6 +139,12 @@ export const RegisterPage = () => {
               placeholder="••••••••"
               maxLength={72}
             />
+
+            {apiError && (
+              <Typography color="error" sx={{ fontSize: 14 }}>
+                {apiError}
+              </Typography>
+            )}
           </Box>
 
           <Button
@@ -128,14 +152,16 @@ export const RegisterPage = () => {
             form="register-form"
             variant="outlined"
             color="primary"
-            sx={{ textTransform: "none", borderRadius: 2, py: 1.25 }}
+            sx={{
+              textTransform: "none",
+              borderRadius: 2,
+              py: 1.25,
+              fontWeight: "medium",
+              fontSize: 18,
+            }}
+            loading={isLoading}
           >
-            <Typography
-              color="primary"
-              sx={{ fontWeight: "medium", fontSize: 18 }}
-            >
-              Create account
-            </Typography>
+            Create account
           </Button>
 
           <Typography color="secondary">
