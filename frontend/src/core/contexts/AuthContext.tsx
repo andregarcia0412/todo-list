@@ -11,12 +11,14 @@ import {
   type LoginRequest,
   type RegisterRequest,
 } from "../../features/auth/api/authApi";
-import { getUserFromToken } from "../auth/jwt";
+import { userApi } from "../../features/auth/api/userApi";
+import type { User } from "../../features/auth/types/user";
 import {
   accessTokenStore,
   clearSession,
   refreshTokenStorage,
   saveSession,
+  type AuthTokens,
 } from "../auth/token.storage";
 import { AuthContext, type AuthStatus } from "./auth.context";
 
@@ -34,45 +36,65 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
     () => !accessTokenStore.get() && refreshTokenStorage.get() !== null,
   );
 
+  const [user, setUser] = useState<User | null>(null);
+
   useEffect(() => {
     if (!isRestoring) return;
 
     refreshAccessToken()
+      .then(() => userApi.getMe())
+      .then(setUser)
       .catch(() => undefined)
       .finally(() => setIsRestoring(false));
   }, [isRestoring]);
 
-  const user = accessToken ? getUserFromToken(accessToken) : null;
+  const currentUser = accessToken ? user : null;
 
   const status: AuthStatus = isRestoring
     ? "loading"
-    : user
+    : currentUser
       ? "authenticated"
       : "unauthenticated";
 
+  const startSession = async (tokens: AuthTokens) => {
+    saveSession(tokens);
+    try {
+      setUser(await userApi.getMe());
+    } catch (error) {
+      clearSession();
+      throw error;
+    }
+  };
+
   const login = async (data: LoginRequest) => {
-    saveSession(await authApi.login(data));
+    await startSession(await authApi.login(data));
   };
 
   const register = async (data: RegisterRequest) => {
-    saveSession(await authApi.register(data));
+    await startSession(await authApi.register(data));
   };
 
   const logout = async () => {
     const refreshToken = refreshTokenStorage.get();
     clearSession();
+    setUser(null);
     if (refreshToken) await authApi.logout(refreshToken).catch(() => undefined);
+  };
+
+  const refreshUser = async () => {
+    setUser(await userApi.getMe());
   };
 
   return (
     <AuthContext
       value={{
-        user,
+        user: currentUser,
         status,
         isAuthenticated: status === "authenticated",
         login,
         register,
         logout,
+        refreshUser,
       }}
     >
       {children}
