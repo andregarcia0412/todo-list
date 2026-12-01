@@ -6,6 +6,7 @@ import {
 } from "@mui/material";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AuthProvider } from "./core/contexts/AuthContext";
 import { AppRouter } from "./core/routes/AppRouter";
 import "./index.css";
 import "./shared/theme/fonts.css";
@@ -17,7 +18,9 @@ createRoot(document.getElementById("root")!).render(
       <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <AppRouter />
+        <AuthProvider>
+          <AppRouter />
+        </AuthProvider>
       </ThemeProvider>
     </StyledEngineProvider>
   </StrictMode>,
