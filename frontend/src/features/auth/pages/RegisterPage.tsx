@@ -2,17 +2,16 @@ import { Box, Button, Typography } from "@mui/material";
 import { useState, type SubmitEvent } from "react";
 import { Link } from "react-router-dom";
 import { z } from "zod";
-import { getErrorMessage } from "../../../core/api/getErrorMessage";
-import { useAuth } from "../../../core/hooks/useAuth";
 import { Input } from "../../../shared/components/Input";
 import { Hero } from "../components/Hero";
+import { useRegister } from "../hooks/useRegister";
 import { registerSchema, type RegisterFormInput } from "../schema/auth.schema";
 
 type RegisterField = keyof RegisterFormInput;
 type FormErrors = Partial<Record<RegisterField, string>>;
 
 export const RegisterPage = () => {
-  const { register } = useAuth();
+  const { mutate, errorMessage, isPending, reset } = useRegister();
   const [form, setForm] = useState<RegisterFormInput>({
     name: "",
     email: "",
@@ -20,16 +19,14 @@ export const RegisterPage = () => {
     confirmPassword: "",
   });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [apiError, setApiError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const updateField = (field: RegisterField) => (value: string) => {
-    setApiError(null);
+    if (errorMessage) reset();
     setForm((prev) => ({ ...prev, [field]: value }));
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const parsed = registerSchema.safeParse(form);
@@ -46,18 +43,7 @@ export const RegisterPage = () => {
     }
 
     setErrors({});
-    try {
-      setIsLoading(true);
-      await register(parsed.data);
-    } catch (err) {
-      setApiError(
-        getErrorMessage(err, {
-          409: "Email already in use",
-        }),
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    mutate(parsed.data);
   };
 
   return (
@@ -140,9 +126,9 @@ export const RegisterPage = () => {
               maxLength={72}
             />
 
-            {apiError && (
+            {errorMessage && (
               <Typography color="error" sx={{ fontSize: 14 }}>
-                {apiError}
+                {errorMessage}
               </Typography>
             )}
           </Box>
@@ -159,7 +145,7 @@ export const RegisterPage = () => {
               fontWeight: "medium",
               fontSize: 18,
             }}
-            loading={isLoading}
+            loading={isPending}
           >
             Create account
           </Button>

@@ -2,7 +2,12 @@ import { z } from "zod";
 
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(1, "Enter your name").max(100),
+    name: z
+      .string()
+      .trim()
+      .min(1, "Enter your name")
+      .min(3, "Name must be at least 3 characters long")
+      .max(100),
     email: z
       .string()
       .trim()
@@ -14,7 +19,7 @@ export const registerSchema = z
       .string()
       .min(8, "Password must be at least 8 characters long")
       .max(72),
-    confirmPassword: z.string().min(1, "Confirm your password").max(32),
+    confirmPassword: z.string().min(1, "Confirm your password").max(72),
   })
   .superRefine((form, ctx) => {
     if (form.password !== form.confirmPassword) {
