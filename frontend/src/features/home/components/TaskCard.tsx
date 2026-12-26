@@ -72,7 +72,8 @@ export const TaskCard = ({
         py: 1.25,
         px: 1.5,
         border: `1px solid ${neutral[800]}`,
-        borderRadius: 1,
+        borderRadius: 2,
+        flexShrink: 0,
       }}
     >
       <Typography sx={{ fontSize: 13.5, fontWeight: "medium" }}>
