@@ -1,9 +1,21 @@
 import { Box, Stack, Typography } from "@mui/material";
+import { useState } from "react";
 import { colors } from "../../shared/theme/theme";
+import { NewListDialog } from "./components/NewListDialog";
 import { TaskCard } from "./components/TaskCard";
 import { TaskColumn } from "./components/TaskColumn";
 
 export const Home = () => {
+  const [createListDialogOpen, setCreateListDialogOpen] =
+    useState<boolean>(false);
+
+  const onCreateListClose = () => {
+    setCreateListDialogOpen(false);
+  };
+
+  const onCreateListSave = () => {
+    setCreateListDialogOpen(false);
+  };
   return (
     <Box
       sx={{
@@ -58,6 +70,11 @@ export const Home = () => {
           />
         </TaskColumn>
       </Box>
+      <NewListDialog
+        open={createListDialogOpen}
+        onClose={onCreateListClose}
+        onSave={onCreateListSave}
+      />
     </Box>
   );
 };
