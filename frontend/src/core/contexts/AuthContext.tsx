@@ -12,7 +12,7 @@ import {
   type RegisterRequest,
 } from "../../features/auth/api/authApi";
 import { userApi } from "../../features/auth/api/userApi";
-import type { User } from "../../features/auth/types/user";
+import type { User } from "../../features/auth/schema/user.schema";
 import {
   accessTokenStore,
   clearSession,

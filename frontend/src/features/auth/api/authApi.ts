@@ -1,5 +1,8 @@
 import { publicApi } from "../../../core/api/api";
-import type { AuthTokens } from "../../../core/auth/token.storage";
+import {
+  authTokensSchema,
+  type AuthTokens,
+} from "../../../core/auth/token.storage";
 
 export type LoginRequest = {
   email: string;
@@ -14,13 +17,13 @@ export type RegisterRequest = {
 
 export const authApi = {
   login: async (data: LoginRequest): Promise<AuthTokens> => {
-    const response = await publicApi.post<AuthTokens>("/auth/login", data);
-    return response.data;
+    const response = await publicApi.post("/auth/login", data);
+    return authTokensSchema.parse(response.data);
   },
 
   register: async (data: RegisterRequest): Promise<AuthTokens> => {
-    const response = await publicApi.post<AuthTokens>("/auth/register", data);
-    return response.data;
+    const response = await publicApi.post("/auth/register", data);
+    return authTokensSchema.parse(response.data);
   },
 
   logout: async (refreshToken: string): Promise<void> => {

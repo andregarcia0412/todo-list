@@ -1,10 +1,10 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
 import {
-    accessTokenStore,
-    clearSession,
-    refreshTokenStorage,
-    saveSession,
-    type AuthTokens,
+  accessTokenStore,
+  authTokensSchema,
+  clearSession,
+  refreshTokenStorage,
+  saveSession,
 } from "../auth/token.storage";
 
 const config = {
@@ -27,11 +27,10 @@ export const refreshAccessToken = (): Promise<string> => {
     }
 
     try {
-      const { data } = await publicApi.post<AuthTokens>("/auth/refresh", {
-        refreshToken,
-      });
-      saveSession(data);
-      return data.accessToken;
+      const { data } = await publicApi.post("/auth/refresh", { refreshToken });
+      const tokens = authTokensSchema.parse(data);
+      saveSession(tokens);
+      return tokens.accessToken;
     } catch (error) {
       const status = axios.isAxiosError(error) ? error.response?.status : 0;
       if (status && status >= 400 && status < 500) clearSession();

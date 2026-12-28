@@ -1,6 +1,9 @@
 import { api } from "../../../core/api/api";
-import type { User } from "../types/user";
+import { userSchema, type User } from "../schema/user.schema";
 
 export const userApi = {
-  getMe: async () => (await api.get<User>("/user/me")).data,
+  getMe: async (): Promise<User> => {
+    const response = await api.get("/user/me");
+    return userSchema.parse(response.data);
+  },
 };

@@ -3,7 +3,7 @@ import type {
   LoginRequest,
   RegisterRequest,
 } from "../../features/auth/api/authApi";
-import type { User } from "../../features/auth/types/user";
+import type { User } from "../../features/auth/schema/user.schema";
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
 
