@@ -1,9 +1,22 @@
 import { api } from "../../../core/api/api";
-import type { CreateListInput, List } from "../schema/list.schema";
+import {
+  listSchema,
+  paginatedListSchema,
+  type CreateListInput,
+  type List,
+  type PaginatedLists,
+} from "../schema/list.schema";
 
 export const listApi = {
   createList: async (data: CreateListInput): Promise<List> => {
-    const response = await api.post<List>("/task-list/me", data);
-    return response.data;
+    const response = await api.post("/task-list/me", data);
+    return listSchema.parse(response.data);
+  },
+
+  getLists: async (page = 1, limit = 20): Promise<PaginatedLists> => {
+    const response = await api.get("/task-list/me", {
+      params: { page, limit },
+    });
+    return paginatedListSchema.parse(response.data);
   },
 };

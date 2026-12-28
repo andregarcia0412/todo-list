@@ -13,5 +13,16 @@ export const listSchema = z.object({
   createdAt: z.string().transform((date) => new Date(date)),
 });
 
+export const paginatedListSchema = z.object({
+  data: z.array(listSchema),
+  meta: z.object({
+    page: z.int(),
+    limit: z.int(),
+    total: z.int(),
+    totalPages: z.int(),
+  }),
+});
+
 export type CreateListInput = z.infer<typeof createListSchema>;
 export type List = z.infer<typeof listSchema>;
+export type PaginatedLists = z.infer<typeof paginatedListSchema>;
