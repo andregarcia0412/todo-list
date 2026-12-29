@@ -54,13 +54,26 @@ export const NewListDialog = ({
 
     setErrors({});
     mutate(parsed.data);
+    setForm({
+      title: "",
+      description: "",
+    });
     onSave();
+  };
+
+  const handleClose = () => {
+    setForm({
+      title: "",
+      description: "",
+    });
+    reset();
+    onClose();
   };
 
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={handleClose}
       slotProps={{
         paper: {
           sx: {
@@ -124,7 +137,7 @@ export const NewListDialog = ({
 
       <DialogActions sx={{ px: 2.5, pb: 2.5 }}>
         <Button
-          onClick={onClose}
+          onClick={handleClose}
           variant="outlined"
           sx={{ textTransform: "none", borderRadius: 1 }}
         >
