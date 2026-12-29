@@ -1,10 +1,22 @@
 import AddIcon from "@mui/icons-material/Add";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
-import { Box, Button, IconButton, Typography } from "@mui/material";
+import LogoutIcon from "@mui/icons-material/Logout";
+import {
+  Box,
+  Button,
+  Card,
+  IconButton,
+  Stack,
+  Typography,
+} from "@mui/material";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../core/hooks/useAuth";
 import logo from "../../../shared/assets/icons/logo.svg";
+import { Avatar } from "../../../shared/components/Avatar";
 import { colors, theme } from "../../../shared/theme/theme";
+import { useLogout } from "../../auth/hooks/useLogout";
 import { useLists } from "../hooks/useLists";
 import { ListLink } from "./ListLink";
 
@@ -13,6 +25,9 @@ type SidebarProps = {
 };
 
 export const Sidebar = ({ onAddListClick }: SidebarProps) => {
+  const { user } = useAuth();
+  const { mutate } = useLogout();
+  const navigate = useNavigate();
   const {
     lists,
     hasNextPage,
@@ -21,6 +36,11 @@ export const Sidebar = ({ onAddListClick }: SidebarProps) => {
     isFetchNextPageError,
   } = useLists();
   const [activeListIdx, setActiveListIdx] = useState<number>(0);
+
+  const handleLogout = () => {
+    mutate();
+    navigate("/login");
+  };
 
   return (
     <Box
@@ -121,6 +141,42 @@ export const Sidebar = ({ onAddListClick }: SidebarProps) => {
             Load more
           </Button>
         )}
+      </Box>
+      <Box
+        sx={{
+          display: "flex",
+          borderTop: 1,
+          borderTopStyle: "solid",
+          borderTopColor: theme.palette.divider,
+          p: 1,
+          alignItems: "center",
+          justifyContent: "space-between",
+        }}
+      >
+        <Card
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 1.25,
+            px: 0.75,
+            py: 0.5,
+            borderRadius: 2,
+            cursor: "pointer",
+          }}
+        >
+          <Avatar name={user!.name} avatarUrl={user?.avatarUrl} />
+          <Stack>
+            <Typography sx={{ fontSize: 13, fontWeight: "medium" }}>
+              {user!.name}
+            </Typography>
+            <Typography color="secondary" sx={{ fontSize: 12 }}>
+              {user!.email}
+            </Typography>
+          </Stack>
+        </Card>
+        <IconButton color="error" onClick={handleLogout}>
+          <LogoutIcon />
+        </IconButton>
       </Box>
     </Box>
   );
