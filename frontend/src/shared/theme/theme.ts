@@ -67,4 +67,27 @@ export const theme = createTheme({
     surface: { sidebar: colors.sidebar, overlay: colors.overlay },
   },
   typography: { fontFamily: '"Inter", system-ui, sans-serif' },
+  components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        "*::-webkit-scrollbar": { width: 6, height: 6 },
+        "*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner": {
+          backgroundColor: "transparent",
+        },
+        "*::-webkit-scrollbar-thumb": {
+          backgroundColor: neutral[700],
+          borderRadius: 999,
+        },
+        "*::-webkit-scrollbar-thumb:hover": {
+          backgroundColor: neutral[600],
+        },
+        "@supports not selector(::-webkit-scrollbar)": {
+          "*": {
+            scrollbarWidth: "thin",
+            scrollbarColor: `${neutral[700]} transparent`,
+          },
+        },
+      },
+    },
+  },
 });
