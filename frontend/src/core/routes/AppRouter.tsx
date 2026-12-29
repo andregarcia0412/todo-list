@@ -15,6 +15,7 @@ export const AppRouter = () => {
         </Route>
         <Route element={<PrivateRoute />}>
           <Route path="/" element={<Home />} />
+          <Route path="/lists/:listId" element={<Home />} />
         </Route>
       </Routes>
     </BrowserRouter>

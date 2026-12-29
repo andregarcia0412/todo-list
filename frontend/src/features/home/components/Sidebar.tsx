@@ -10,7 +10,6 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../core/hooks/useAuth";
 import logo from "../../../shared/assets/icons/logo.svg";
@@ -18,6 +17,7 @@ import { Avatar } from "../../../shared/components/Avatar";
 import { colors, theme } from "../../../shared/theme/theme";
 import { useLogout } from "../../auth/hooks/useLogout";
 import { useLists } from "../hooks/useLists";
+import { useSelectedList } from "../hooks/useSelectedList";
 import { ListLink } from "./ListLink";
 
 type SidebarProps = {
@@ -35,7 +35,7 @@ export const Sidebar = ({ onAddListClick }: SidebarProps) => {
     isFetchingNextPage,
     isFetchNextPageError,
   } = useLists();
-  const [activeListIdx, setActiveListIdx] = useState<number>(0);
+  const { selectedId } = useSelectedList();
 
   const handleLogout = () => {
     mutate();
@@ -113,8 +113,8 @@ export const Sidebar = ({ onAddListClick }: SidebarProps) => {
             <ListLink
               taskAmount={3}
               title={list.title}
-              onClick={() => setActiveListIdx(idx)}
-              active={activeListIdx === idx}
+              onClick={() => navigate(`/lists/${list.id}`)}
+              active={list.id === selectedId}
               key={idx}
             />
           ))}
