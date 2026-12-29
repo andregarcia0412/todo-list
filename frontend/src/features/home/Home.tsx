@@ -27,6 +27,7 @@ export const Home = () => {
           height: "100vh",
           width: "100%",
           pb: 3,
+          px: 1,
         }}
       >
         <Box sx={{ display: "flex", p: 3 }}>

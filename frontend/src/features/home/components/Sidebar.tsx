@@ -1,5 +1,7 @@
 import AddIcon from "@mui/icons-material/Add";
-import { Box, IconButton, Typography } from "@mui/material";
+import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
+import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
+import { Box, Button, IconButton, Typography } from "@mui/material";
 import { useState } from "react";
 import logo from "../../../shared/assets/icons/logo.svg";
 import { colors, theme } from "../../../shared/theme/theme";
@@ -11,7 +13,13 @@ type SidebarProps = {
 };
 
 export const Sidebar = ({ onAddListClick }: SidebarProps) => {
-  const { lists, hasNextPage, fetchNextPage, isFetchingNextPage } = useLists();
+  const {
+    lists,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError,
+  } = useLists();
   const [activeListIdx, setActiveListIdx] = useState<number>(0);
 
   return (
@@ -46,6 +54,8 @@ export const Sidebar = ({ onAddListClick }: SidebarProps) => {
         sx={{
           display: "flex",
           flexDirection: "column",
+          flex: 1,
+          minHeight: 0,
         }}
       >
         <Box
@@ -76,6 +86,7 @@ export const Sidebar = ({ onAddListClick }: SidebarProps) => {
             gap: 0.25,
             px: 1,
             py: 0.5,
+            overflowY: "auto",
           }}
         >
           {lists.map((list, idx) => (
@@ -88,6 +99,28 @@ export const Sidebar = ({ onAddListClick }: SidebarProps) => {
             />
           ))}
         </Box>
+        {isFetchNextPageError && !isFetchingNextPage && (
+          <Box
+            role="alert"
+            sx={{ display: "flex", gap: 1, alignItems: "center", px: 2, pt: 1 }}
+          >
+            <ErrorOutlineOutlinedIcon color="error" sx={{ fontSize: 16 }} />
+            <Typography color="secondary" sx={{ fontSize: 12 }}>
+              Couldn't load more lists.
+            </Typography>
+          </Box>
+        )}
+        {hasNextPage && (
+          <Button
+            color="secondary"
+            sx={{ maxWidth: "fit-content", textTransform: "none" }}
+            startIcon={<ArrowDropDownIcon />}
+            disabled={isFetchingNextPage || !hasNextPage}
+            onClick={() => fetchNextPage()}
+          >
+            Load more
+          </Button>
+        )}
       </Box>
     </Box>
   );
