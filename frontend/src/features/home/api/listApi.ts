@@ -19,4 +19,9 @@ export const listApi = {
     });
     return paginatedListSchema.parse(response.data);
   },
+
+  getListById: async (id: number): Promise<List> => {
+    const response = await api.get(`/task-list/${id}/me`);
+    return listSchema.parse(response.data);
+  },
 };
