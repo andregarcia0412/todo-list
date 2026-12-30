@@ -1,11 +1,10 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
   useEffect,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { refreshAccessToken } from "../api/api";
-
 import {
   authApi,
   type LoginRequest,
@@ -13,6 +12,7 @@ import {
 } from "../../features/auth/api/authApi";
 import { userApi } from "../../features/auth/api/userApi";
 import type { User } from "../../features/auth/schema/user.schema";
+import { refreshAccessToken } from "../api/api";
 import {
   accessTokenStore,
   clearSession,
@@ -27,6 +27,7 @@ type AuthProviderProps = {
 };
 
 export const AuthProvider = ({ children }: AuthProviderProps) => {
+  const queryClient = useQueryClient();
   const accessToken = useSyncExternalStore(
     accessTokenStore.subscribe,
     accessTokenStore.get,
@@ -57,6 +58,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       : "unauthenticated";
 
   const startSession = async (tokens: AuthTokens) => {
+    queryClient.clear();
     saveSession(tokens);
     try {
       setUser(await userApi.getMe());
