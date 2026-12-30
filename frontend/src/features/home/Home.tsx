@@ -9,8 +9,7 @@ import { useState } from "react";
 import { colors } from "../../shared/theme/theme";
 import { NewListDialog } from "./components/NewListDialog";
 import { Sidebar } from "./components/Sidebar";
-import { TaskCard } from "./components/TaskCard";
-import { TaskColumn } from "./components/TaskColumn";
+import { TaskBoard } from "./components/TaskBoard";
 import { useSelectedList } from "./hooks/useSelectedList";
 
 export const Home = () => {
@@ -58,39 +57,7 @@ export const Home = () => {
                 )}
               </Stack>
             </Box>
-            <Box
-              sx={{
-                display: "flex",
-                gap: 2,
-                flex: 1,
-                minHeight: 0,
-              }}
-            >
-              <TaskColumn amount={3} type="todo" onAddTask={() => {}}>
-                <TaskCard
-                  title="Finalize pricing page copy"
-                  priority="LOW"
-                  description="Align the tiers with the new annual discount and update the FAQ"
-                  deadline={new Date("12-2-26")}
-                />
-              </TaskColumn>
-              <TaskColumn amount={3} type="doing" onAddTask={() => {}}>
-                <TaskCard
-                  title="Finalize pricing page copy"
-                  priority="LOW"
-                  description="Align the tiers with the new annual discount and update the FAQ"
-                  deadline={new Date("12-2-26")}
-                />
-              </TaskColumn>
-              <TaskColumn amount={3} type="done" onAddTask={() => {}}>
-                <TaskCard
-                  title="Finalize pricing page copy"
-                  priority="LOW"
-                  description="Align the tiers with the new annual discount and update the FAQ"
-                  deadline={new Date("12-2-26")}
-                />
-              </TaskColumn>
-            </Box>
+            <TaskBoard listId={list.id} />
           </>
         ) : (
           <Box sx={{ display: "grid", placeItems: "center", flex: 1 }}>

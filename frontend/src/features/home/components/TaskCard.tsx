@@ -10,9 +10,9 @@ import { accent, colors, neutral } from "../../../shared/theme/theme";
 
 type TaskCardProps = {
   title: string;
-  description: string;
+  description: string | null;
   priority: "HIGH" | "MEDIUM" | "LOW";
-  deadline: Date;
+  deadline: Date | null;
 };
 
 export const TaskCard = ({
@@ -79,9 +79,11 @@ export const TaskCard = ({
       <Typography sx={{ fontSize: 13.5, fontWeight: "medium" }}>
         {title}
       </Typography>
-      <Typography color="secondary" sx={{ fontSize: 12.5 }}>
-        {description}
-      </Typography>
+      {description && (
+        <Typography color="secondary" sx={{ fontSize: 12.5 }}>
+          {description}
+        </Typography>
+      )}
       <Box sx={{ display: "flex", gap: 0.75, alignItems: "center" }}>
         <Tag
           title={priorityText}
@@ -90,19 +92,21 @@ export const TaskCard = ({
           color={priorityStyle.color}
           borderColor={priorityStyle.borderColor}
         />
-        <Tag
-          title={deadline.toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-          })}
-          bgcolor="transparent"
-          color={neutral["400"]}
-          icon={
-            <CalendarTodayOutlinedIcon
-              sx={{ color: neutral["400"], height: 13, width: 13 }}
-            />
-          }
-        />
+        {deadline && (
+          <Tag
+            title={deadline.toLocaleDateString("en-US", {
+              month: "short",
+              day: "numeric",
+            })}
+            bgcolor="transparent"
+            color={neutral["400"]}
+            icon={
+              <CalendarTodayOutlinedIcon
+                sx={{ color: neutral["400"], height: 13, width: 13 }}
+              />
+            }
+          />
+        )}
       </Box>
     </Card>
   );
