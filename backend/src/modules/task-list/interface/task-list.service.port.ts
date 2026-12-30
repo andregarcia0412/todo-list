@@ -13,6 +13,7 @@ export interface TaskListServicePort {
     userId: number,
     query: PaginationQueryDto,
   ): Promise<Paginated<ReturnTaskListDto>>;
+  findById(userId: number, id: number): Promise<ReturnTaskListDto>;
   update(
     userId: number,
     id: number,

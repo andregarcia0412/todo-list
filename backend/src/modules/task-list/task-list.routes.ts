@@ -12,6 +12,7 @@ export const makeTaskListRouter = (
 
   router.post("/me", controller.create);
   router.get("/me", controller.findByUserId);
+  router.get("/:id/me", controller.findById);
   router.patch("/:id/me", controller.update);
   router.delete("/:id/me", controller.delete);
   router.put(

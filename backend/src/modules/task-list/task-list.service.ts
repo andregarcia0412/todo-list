@@ -50,6 +50,10 @@ export class TaskListService implements TaskListServicePort {
     };
   }
 
+  async findById(userId: number, id: number): Promise<ReturnTaskListDto> {
+    return this.toDto(await this.findOwned(userId, id));
+  }
+
   async update(
     userId: number,
     id: number,

@@ -24,6 +24,12 @@ export class TaskListController {
       .json(await this.taskListService.findByUserId(userId, query));
   };
 
+  readonly findById = async (req: Request<{ id: string }>, res: Response) => {
+    const userId = getAuthUserId(req);
+    const id = parseId(req.params.id);
+    res.status(200).json(await this.taskListService.findById(userId, id));
+  };
+
   readonly update = async (req: Request<{ id: string }>, res: Response) => {
     const userId = getAuthUserId(req);
     const id = parseId(req.params.id);

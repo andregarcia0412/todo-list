@@ -79,6 +79,23 @@ export const taskListPaths: ZodOpenApiPathsObject = {
     },
   },
   "/task-list/{id}/me": {
+    get: {
+      tags: ["Task Lists"],
+      summary: "Get one of the authenticated user's task lists",
+      description:
+        "A list owned by another user returns 404, so the response does not reveal that it exists.",
+      security: bearerAuth,
+      requestParams: { path: idParams },
+      responses: {
+        200: {
+          description: "The requested task list",
+          content: jsonContent(taskListResponseSchema),
+        },
+        400: errorResponse("Invalid id"),
+        401: unauthorized,
+        404: notFound,
+      },
+    },
     patch: {
       tags: ["Task Lists"],
       summary: "Update one of the authenticated user's task lists",
