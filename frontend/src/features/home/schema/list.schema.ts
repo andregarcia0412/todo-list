@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { paginationMetaSchema } from "../../../shared/schema/pagination.schema";
 
 export const createListSchema = z.object({
   title: z.string().trim().min(1, "Enter the list's name").max(100),
@@ -15,12 +16,7 @@ export const listSchema = z.object({
 
 export const paginatedListSchema = z.object({
   data: z.array(listSchema),
-  meta: z.object({
-    page: z.int(),
-    limit: z.int(),
-    total: z.int(),
-    totalPages: z.int(),
-  }),
+  meta: paginationMetaSchema,
 });
 
 export type CreateListInput = z.infer<typeof createListSchema>;
