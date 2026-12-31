@@ -7,6 +7,7 @@ import {
   Typography,
 } from "@mui/material";
 import { useState, type SubmitEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 import { Input } from "../../../shared/components/Input";
 import { colors, neutral } from "../../../shared/theme/theme";
@@ -27,6 +28,7 @@ export const NewListDialog = ({
   onSave,
 }: NewListModalDialog) => {
   const { mutate, errorMessage, isPending, reset } = useCreateList();
+  const navigate = useNavigate();
   const [form, setForm] = useState<CreateListInput>({
     title: "",
     description: "",
@@ -38,7 +40,7 @@ export const NewListDialog = ({
     setErrors((prev) => ({ ...prev, [field]: undefined }));
   };
 
-  const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const parsed = createListSchema.safeParse(form);
@@ -53,12 +55,16 @@ export const NewListDialog = ({
     }
 
     setErrors({});
-    mutate(parsed.data);
-    setForm({
-      title: "",
-      description: "",
+    mutate(parsed.data, {
+      onSuccess: (list) => {
+        setForm({
+          title: "",
+          description: "",
+        });
+        onSave();
+        navigate(`/lists/${list.id}`);
+      },
     });
-    onSave();
   };
 
   const handleClose = () => {
