@@ -1,3 +1,4 @@
+import AddIcon from "@mui/icons-material/Add";
 import {
   Box,
   Button,
@@ -7,6 +8,7 @@ import {
 } from "@mui/material";
 import { useState } from "react";
 import { colors } from "../../shared/theme/theme";
+import { CreateTaskDrawer } from "./components/CreateTaskDrawer";
 import { NewListDialog } from "./components/NewListDialog";
 import { Sidebar } from "./components/Sidebar";
 import { TaskBoard } from "./components/TaskBoard";
@@ -16,14 +18,8 @@ export const Home = () => {
   const { data: list, errorMessage, isEmpty } = useSelectedList();
   const [createListDialogOpen, setCreateListDialogOpen] =
     useState<boolean>(false);
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
 
-  const onCreateListClose = () => {
-    setCreateListDialogOpen(false);
-  };
-
-  const onCreateListSave = () => {
-    setCreateListDialogOpen(false);
-  };
   return (
     <Box sx={{ display: "flex", gap: 2 }}>
       <Sidebar onAddListClick={() => setCreateListDialogOpen(true)} />
@@ -39,7 +35,14 @@ export const Home = () => {
       >
         {list ? (
           <>
-            <Box sx={{ display: "flex", p: 3 }}>
+            <Box
+              sx={{
+                display: "flex",
+                p: 3,
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+            >
               <Stack spacing={0.25}>
                 <Typography
                   sx={{
@@ -56,8 +59,21 @@ export const Home = () => {
                   </Typography>
                 )}
               </Stack>
+              <Button
+                variant="outlined"
+                sx={{ textTransform: "none", borderRadius: 2 }}
+                startIcon={<AddIcon />}
+                onClick={() => setDrawerOpen(true)}
+              >
+                New task
+              </Button>
             </Box>
             <TaskBoard listId={list.id} />
+            <CreateTaskDrawer
+              listName={list.title}
+              onClose={() => setDrawerOpen(false)}
+              open={drawerOpen}
+            />
           </>
         ) : (
           <Box sx={{ display: "grid", placeItems: "center", flex: 1 }}>
@@ -86,8 +102,8 @@ export const Home = () => {
       </Box>
       <NewListDialog
         open={createListDialogOpen}
-        onClose={onCreateListClose}
-        onSave={onCreateListSave}
+        onClose={() => setCreateListDialogOpen(false)}
+        onSave={() => setCreateListDialogOpen(false)}
       />
     </Box>
   );
