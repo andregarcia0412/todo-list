@@ -10,15 +10,9 @@ type TaskColumnProps = {
   children: ReactNode;
   type: "todo" | "doing" | "done";
   amount: number;
-  onAddTask: () => void;
 };
 
-export const TaskColumn = ({
-  children,
-  type,
-  amount,
-  onAddTask,
-}: TaskColumnProps) => {
+export const TaskColumn = ({ children, type, amount }: TaskColumnProps) => {
   const typeStyles = useMemo(() => {
     switch (type) {
       case "todo":
@@ -78,9 +72,6 @@ export const TaskColumn = ({
             {amount}
           </Typography>
         </Box>
-        <IconButton color="primary" onClick={onAddTask} aria-label="Add task">
-          <AddIcon />
-        </IconButton>
       </Box>
       <Box
         sx={{

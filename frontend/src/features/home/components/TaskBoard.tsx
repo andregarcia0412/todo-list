@@ -33,7 +33,6 @@ export const TaskBoard = ({ listId }: TaskBoardProps) => {
             key={type}
             type={type}
             amount={columnTasks.length}
-            onAddTask={() => {}}
           >
             {columnTasks.map((task) => (
               <TaskCard
