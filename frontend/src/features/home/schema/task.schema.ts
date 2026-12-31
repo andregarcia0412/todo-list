@@ -21,5 +21,13 @@ export const paginatedTasksSchema = z.object({
   meta: paginationMetaSchema,
 });
 
+export const createTaskSchema = z.object({
+  title: z.string().min(1, "Enter the task's title").max(255),
+  description: z.string().max(512).nullable(),
+  deadline: z.date(),
+  position: z.int(),
+});
+
 export type Task = z.infer<typeof taskSchema>;
 export type PaginatedTasks = z.infer<typeof paginatedTasksSchema>;
+export type CreateTaskInput = z.infer<typeof createTaskSchema>;
